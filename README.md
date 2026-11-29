@@ -1,27 +1,35 @@
 # SidelineOS-themepack
 
-Theme-Pack-Plugin für [SidelineOS-Core](https://github.com/moritztw/SidelineOS-core) auf Basis von `@sidelineos/plugin-sdk` (`1.0`).
+Headless Theme-Pack-Plugin für [SidelineOS-Core](https://github.com/moritztw/SidelineOS-core) (`>= 0.2.0`) auf Basis von `@sidelineos/plugin-sdk` **v2.0**.
 
-Stellt kuratierte Gestaltungs-Themes (Light, Outdoor & Editorial) direkt über die deklarative Theme-API (`manifest.themes`) und `hideHubTile: true` bereit.
+Alle Themes werden deklarativ über `plugin.json` (`navigation.surface: "headless"`, `permissions: ["theme:presets"]`) bereitgestellt – ohne zusätzliche UI-Komponenten im Core.
 
-## Entwicklung
+## Neues Theme anlegen
+
+Jedes Theme liegt als eigene JSON-Datei im Ordner `themes/`:
+
+1. `themes/_vorlage.json` kopieren und unter `themes/<theme-id>.json` speichern (Dateiname muss exakt der `"id"` im JSON entsprechen; Dateien mit `_` werden ignoriert).
+2. `id`, `name`, `beschreibung`, `colorScheme` (`"light"` oder `"dark"`), `overrideTeamAccent` und alle 19 `--sl-*`-Farbtokens anpassen.
+3. Prüfen & synchronisieren:
+   ```bash
+   npm test
+   ```
+   `npm run build` (und damit auch `npm test` sowie `npm run pack:plugin`) aktualisiert automatisch das `themes`-Array in `plugin.json` und prüft alle 19 Tokens sowie WCAG-AA/AAA-Kontrastwerte.
+
+## Entwicklung & lokale Vorschau
 
 ```bash
 npm install --legacy-peer-deps
-npm run lint
-npm test
-npm run pack:plugin
+npm run dev          # Lokales Vorschau-Studio auf Port 3000 (lädt themes/*.json live)
+npm run sync:themes  # Synchronisiert themes/*.json -> plugin.json
+npm run lint         # TypeScript-Prüfung (tsc --noEmit)
+npm test             # Build + Manifest-, Sync-, Kontrast- & Archiv-Tests
+npm run pack:plugin  # Erzeugt build-release/themepack.tar.gz (+ .sha256 + plugin.json)
 ```
 
-Lokale Vorschau im Browser (Port 3000):
+## Release-Artefakte (SDK v2.0)
 
-```bash
-npm run dev
-```
-
-## Release-Artefakte (`sideline-plugin-v1`)
-
-Beim Erstellen eines Git-Tags `v*` erzeugt GitHub Actions automatisch:
-- `sideline-plugin-v1.tar.gz` (`plugin.manifest.json` + `dist/client.js`)
-- `sideline-plugin-v1.tar.gz.sha256`
-- `plugin.manifest.json`
+Beim Pushen eines Git-Tags `v*` veröffentlicht GitHub Actions automatisch:
+- `themepack.tar.gz` (`plugin.json` + `dist/client.js`)
+- `themepack.tar.gz.sha256`
+- `plugin.json`

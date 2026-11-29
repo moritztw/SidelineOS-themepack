@@ -1,0 +1,28 @@
+{
+  "id": "pitch-oled",
+  "name": "Pitch OLED (Dunkel)",
+  "beschreibung": "Tiefschwarzes Dark-Theme für abgedunkelte Film-Rooms und OLED-Displays.",
+  "colorScheme": "dark",
+  "overrideTeamAccent": false,
+  "tokens": {
+    "--sl-color-scheme": "dark",
+    "--sl-bg-canvas": "#050608",
+    "--sl-bg-topbar": "#0A0C10",
+    "--sl-bg-surface": "#0F1318",
+    "--sl-bg-elevated": "#181E27",
+    "--sl-border": "#232B36",
+    "--sl-border-strong": "#384352",
+    "--sl-text-heading": "#FFFFFF",
+    "--sl-text-primary": "#E6EDF3",
+    "--sl-text-muted": "#94A3B8",
+    "--sl-text-subtle": "#7E8B99",
+    "--sl-accent": "#F59E0B",
+    "--sl-accent-hover": "#FBBF24",
+    "--sl-accent-contrast": "#0B0E11",
+    "--sl-danger": "#DC2626",
+    "--sl-danger-text": "#FCA5A5",
+    "--sl-success": "#16A34A",
+    "--sl-success-text": "#86EFAC",
+    "--sl-warning-text": "#FDE68A"
+  }
+}

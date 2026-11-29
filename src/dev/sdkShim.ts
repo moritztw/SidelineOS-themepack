@@ -1,9 +1,20 @@
 import type {
   PluginThemePreset,
   SidelineCssToken,
-  SprachWoerterbuecher,
-  TeamAkzentTokens,
+  SidelinePlugin,
 } from '@sidelineos/plugin-sdk';
+
+export interface TeamAkzentTokens {
+  '--sl-accent': string;
+  '--sl-accent-hover': string;
+  '--sl-accent-contrast': '#0B0E11' | '#FFFFFF';
+}
+
+export const SIDELINE_SDK_VERSION = '2.0' as const;
+
+export function definierePlugin(plugin: SidelinePlugin): SidelinePlugin {
+  return plugin;
+}
 
 export const SIDELINE_STANDARD_THEME_TOKENS: Record<SidelineCssToken, string> = {
   '--sl-color-scheme': 'dark',
@@ -82,16 +93,4 @@ export function ermittleTeamAkzentTokens(primaerFarbe?: string): TeamAkzentToken
     '--sl-accent-hover': ermittleHoverAkzentFarbe(hex),
     '--sl-accent-contrast': ermittleKontrastTextFarbe(hex),
   };
-}
-
-export function uebersetzeSchluessel(
-  woerterbuecher: SprachWoerterbuecher,
-  sprache: string | undefined,
-  schluessel: string,
-  variablen?: Record<string, string | number | undefined>
-): string {
-  const code = sprache?.startsWith('en') ? 'en' : 'de';
-  const basis = woerterbuecher[code]?.[schluessel] ?? woerterbuecher.de[schluessel] ?? schluessel;
-  if (!variablen) return basis;
-  return basis.replace(/\{([a-zA-Z0-9_]+)\}/g, (_m, k) => String(variablen[k] ?? ''));
 }

@@ -1,0 +1,28 @@
+{
+  "id": "outdoor-high-contrast",
+  "name": "Outdoor High-Contrast (Hell)",
+  "beschreibung": "Maximaler Kontrast mit kräftigen Rahmen für direkte Sonne am Spielfeldrand.",
+  "colorScheme": "light",
+  "overrideTeamAccent": true,
+  "tokens": {
+    "--sl-color-scheme": "light",
+    "--sl-bg-canvas": "#FFFFFF",
+    "--sl-bg-topbar": "#F1F5F9",
+    "--sl-bg-surface": "#FFFFFF",
+    "--sl-bg-elevated": "#E2E8F0",
+    "--sl-border": "#475569",
+    "--sl-border-strong": "#1E293B",
+    "--sl-text-heading": "#000000",
+    "--sl-text-primary": "#0F172A",
+    "--sl-text-muted": "#334155",
+    "--sl-text-subtle": "#475569",
+    "--sl-accent": "#1D4ED8",
+    "--sl-accent-hover": "#1E40AF",
+    "--sl-accent-contrast": "#FFFFFF",
+    "--sl-danger": "#B91C1C",
+    "--sl-danger-text": "#991B1B",
+    "--sl-success": "#15803D",
+    "--sl-success-text": "#166534",
+    "--sl-warning-text": "#92400E"
+  }
+}

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import type { PluginSettingsKontext, PluginThemePreset } from '@sidelineos/plugin-sdk';
+import { useEffect, useMemo, useState } from 'react';
+import type { PluginThemePreset } from '@sidelineos/plugin-sdk';
+import { Palette } from 'lucide-react';
 import {
   CORE_STANDARD_THEME_PRESET,
   SIDELINE_STANDARD_THEME_TOKENS,
@@ -15,6 +16,25 @@ const PREVIEW_TEAM_COLORS = [
   { label: 'Crimson (#DC2626)', hex: '#DC2626' },
 ];
 
+/** Lädt alle `themes/<id>.json` live für die lokale Entwicklung (Dateien mit `_` werden ignoriert). */
+const themeModule = import.meta.glob<PluginThemePreset>('../themes/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+function ladeLokalePresets(): PluginThemePreset[] {
+  const liste = Object.entries(themeModule)
+    .filter(([pfad]) => !pfad.split('/').pop()?.startsWith('_'))
+    .map(([, preset]) => preset);
+
+  return liste.sort((a, b) => {
+    const rangA = a.colorScheme === 'light' ? 0 : 1;
+    const rangB = b.colorScheme === 'light' ? 0 : 1;
+    if (rangA !== rangB) return rangA - rangB;
+    return a.id.localeCompare(b.id, 'en');
+  });
+}
+
 function kontrastVerhaeltnis(hexA: string, hexB: string): string {
   const l1 = berechneRelativeLuminanz(hexA);
   const l2 = berechneRelativeLuminanz(hexB);
@@ -23,24 +43,28 @@ function kontrastVerhaeltnis(hexA: string, hexB: string): string {
 }
 
 export default function App() {
-  const presets = themePlugin.themes ?? [];
+  const presets = useMemo(() => ladeLokalePresets(), []);
   const [selectedId, setSelectedId] = useState<string>(presets[0]?.id ?? 'default');
   const [teamAccent, setTeamAccent] = useState<string>('#2563EB');
 
   const activePreset: PluginThemePreset =
     presets.find((p) => p.id === selectedId) ?? CORE_STANDARD_THEME_PRESET;
 
-  const mergedTokens: Record<string, string> = {
-    ...SIDELINE_STANDARD_THEME_TOKENS,
-    ...activePreset.tokens,
-  };
+  const mergedTokens = useMemo(() => {
+    const tokens: Record<string, string> = {
+      ...SIDELINE_STANDARD_THEME_TOKENS,
+      ...activePreset.tokens,
+    };
 
-  if (!activePreset.overrideTeamAccent && selectedId !== 'default') {
-    const teamTokens = ermittleTeamAkzentTokens(teamAccent);
-    if (teamTokens) {
-      Object.assign(mergedTokens, teamTokens);
+    if (!activePreset.overrideTeamAccent && selectedId !== 'default') {
+      const teamTokens = ermittleTeamAkzentTokens(teamAccent);
+      if (teamTokens) {
+        Object.assign(tokens, teamTokens);
+      }
     }
-  }
+
+    return tokens;
+  }, [activePreset, selectedId, teamAccent]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -50,40 +74,6 @@ export default function App() {
       root.style.setProperty(token, value);
     }
   }, [activePreset, mergedTokens]);
-
-  const settingsCtx: PluginSettingsKontext = {
-    team: {
-      id: 'team-preview',
-      name: 'Munich Mavericks',
-      kurzname: 'MMV',
-      aktiveSaison: '2026',
-      saisons: ['2026', '2025'],
-      primaerFarbe: teamAccent,
-      aktivierteModule: ['themepack'],
-      customProfilFelder: [],
-    },
-    benutzer: {
-      uuid: 'dev-user-1',
-      benutzername: 'coach',
-      vollerName: 'Coach Preview',
-      email: 'coach@example.org',
-      istSysadmin: true,
-      erstelltAm: '2026-01-01T00:00:00Z',
-      preferredLocale: 'de',
-      customProfilWerte: {},
-    },
-    aktiveTeamAnsicht: 'TEAM_ADMIN',
-    s3Konfig: {
-      endpoint: '',
-      region: '',
-      bucket: '',
-      accessKey: '',
-      forcePathStyle: true,
-    },
-    locale: 'de',
-  };
-
-  const SettingsPanel = themePlugin.settingsPanels?.user;
 
   return (
     <div className="min-h-screen bg-sl-canvas text-sl-primary">
@@ -95,7 +85,7 @@ export default function App() {
             </span>
             <span className="text-sl-border-strong">/</span>
             <span className="text-xs font-medium text-sl-muted">
-              ThemePack Studio
+              ThemePack Studio · SDK v{themePlugin.manifest.sdkVersion}
             </span>
           </div>
 
@@ -138,9 +128,7 @@ export default function App() {
         <section className="space-y-4 rounded-lg border border-sl-border bg-sl-surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-base font-semibold text-sl-heading">
-                {activePreset.name}
-              </h1>
+              <h1 className="text-base font-semibold text-sl-heading">{activePreset.name}</h1>
               <p className="text-xs text-sl-muted">
                 {activePreset.beschreibung ?? 'Core Standard-Erscheinungsbild'}
               </p>
@@ -200,7 +188,97 @@ export default function App() {
           </div>
         </section>
 
-        {SettingsPanel && <SettingsPanel ctx={settingsCtx} />}
+        <section className="space-y-4 rounded-lg border border-sl-border bg-sl-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sl-border pb-3">
+            <div className="flex items-center gap-2">
+              <Palette className="h-4 w-4 text-sl-accent" aria-hidden="true" />
+              <div>
+                <h2 className="text-sm font-semibold text-sl-heading">
+                  Lokale Vorschau ({presets.length} Dateien in themes/*.json)
+                </h2>
+                <p className="text-xs text-sl-muted">
+                  Klicke auf eine Karte, um das Theme live zu testen. Im Core läuft das Plugin rein
+                  headless über plugin.json.
+                </p>
+              </div>
+            </div>
+            <span className="font-mono text-[11px] text-sl-subtle">
+              v{themePlugin.manifest.version} · headless
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {presets.map((preset) => {
+              const canvas = preset.tokens['--sl-bg-canvas'] ?? '#0B0E11';
+              const topbar = preset.tokens['--sl-bg-topbar'] ?? '#0F1318';
+              const surface = preset.tokens['--sl-bg-surface'] ?? '#13171D';
+              const border = preset.tokens['--sl-border'] ?? '#232933';
+              const heading = preset.tokens['--sl-text-heading'] ?? '#FFFFFF';
+              const muted = preset.tokens['--sl-text-muted'] ?? '#8B949E';
+              const accent = preset.tokens['--sl-accent'] ?? '#F59E0B';
+              const accentContrast = preset.tokens['--sl-accent-contrast'] ?? '#0B0E11';
+              const istAktiv = selectedId === preset.id;
+
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setSelectedId(preset.id)}
+                  className={`flex flex-col justify-between gap-3 rounded-lg border p-4 text-left transition-colors ${
+                    istAktiv
+                      ? 'border-sl-accent bg-sl-canvas'
+                      : 'border-sl-border bg-sl-canvas hover:border-sl-border-strong'
+                  }`}
+                >
+                  <div className="w-full space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-sl-heading">{preset.name}</span>
+                      <span className="rounded border border-sl-border bg-sl-surface px-2 py-0.5 font-mono text-[10px] text-sl-muted">
+                        {preset.colorScheme === 'light' ? 'Hell' : 'Dunkel'}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[10px] text-sl-subtle">
+                      themes/{preset.id}.json
+                    </div>
+                  </div>
+
+                  <div
+                    className="w-full overflow-hidden rounded-md border"
+                    style={{ backgroundColor: canvas, borderColor: border }}
+                  >
+                    <div
+                      className="flex items-center justify-between border-b px-2.5 py-1.5"
+                      style={{ backgroundColor: topbar, borderColor: border }}
+                    >
+                      <span className="text-[11px] font-semibold" style={{ color: heading }}>
+                        SidelineOS
+                      </span>
+                      <span
+                        className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
+                        style={{ backgroundColor: accent, color: accentContrast }}
+                      >
+                        Öffnen
+                      </span>
+                    </div>
+                    <div className="p-2">
+                      <div
+                        className="rounded border px-2 py-1.5"
+                        style={{ backgroundColor: surface, borderColor: border }}
+                      >
+                        <div className="text-[11px] font-medium" style={{ color: heading }}>
+                          Taktik-Übersicht
+                        </div>
+                        <div className="text-[10px]" style={{ color: muted }}>
+                          Playbook &amp; Film Room
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </main>
     </div>
   );

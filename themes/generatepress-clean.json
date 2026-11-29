@@ -1,0 +1,28 @@
+{
+  "id": "generatepress-clean",
+  "name": "Clean Press (Hell)",
+  "beschreibung": "Minimalistisch, klares Off-White & neutrale Slate-Abstufungen (GeneratePress-inspiriert).",
+  "colorScheme": "light",
+  "overrideTeamAccent": false,
+  "tokens": {
+    "--sl-color-scheme": "light",
+    "--sl-bg-canvas": "#F7F8FA",
+    "--sl-bg-topbar": "#FFFFFF",
+    "--sl-bg-surface": "#FFFFFF",
+    "--sl-bg-elevated": "#EDF0F4",
+    "--sl-border": "#DDE2E7",
+    "--sl-border-strong": "#B8C2CC",
+    "--sl-text-heading": "#111827",
+    "--sl-text-primary": "#1F2937",
+    "--sl-text-muted": "#4B5563",
+    "--sl-text-subtle": "#556070",
+    "--sl-accent": "#1E73BE",
+    "--sl-accent-hover": "#165A96",
+    "--sl-accent-contrast": "#FFFFFF",
+    "--sl-danger": "#DC2626",
+    "--sl-danger-text": "#B91C1C",
+    "--sl-success": "#16A34A",
+    "--sl-success-text": "#15803D",
+    "--sl-warning-text": "#B45309"
+  }
+}

@@ -1,8 +1,8 @@
 {
   "name": "sidelineos-themepack",
   "private": true,
-  "version": "0.1.0",
-  "description": "Kuratierte Theme-Presets (Light, Outdoor und Editorial) für SidelineOS-Core.",
+  "version": "0.2.0",
+  "description": "Kuratierte Theme-Presets (Light, Outdoor und Editorial) für SidelineOS-Core (SDK v2.0).",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -11,6 +11,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "sync:themes": "node scripts/sync-themes.mjs",
     "build": "node scripts/build.mjs",
     "pack:plugin": "npm run build && node scripts/pack.mjs",
     "preview": "vite preview",
@@ -19,7 +20,7 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "peerDependencies": {
-    "@sidelineos/plugin-sdk": "^1.0.0",
+    "@sidelineos/plugin-sdk": "^2.0.0",
     "lucide-react": ">=0.546.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"

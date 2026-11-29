@@ -1,0 +1,28 @@
+{
+  "id": "smartmag-editorial",
+  "name": "SmartMag Editorial (Dunkel)",
+  "beschreibung": "Scharfes Graphit-Design mit Editorial-Rot für datenreiche Ansichten (SmartMag-inspiriert).",
+  "colorScheme": "dark",
+  "overrideTeamAccent": true,
+  "tokens": {
+    "--sl-color-scheme": "dark",
+    "--sl-bg-canvas": "#101214",
+    "--sl-bg-topbar": "#15181C",
+    "--sl-bg-surface": "#1A1D22",
+    "--sl-bg-elevated": "#242830",
+    "--sl-border": "#2C313A",
+    "--sl-border-strong": "#444B57",
+    "--sl-text-heading": "#FFFFFF",
+    "--sl-text-primary": "#ECEFF4",
+    "--sl-text-muted": "#A3ABB6",
+    "--sl-text-subtle": "#8A939E",
+    "--sl-accent": "#D6343A",
+    "--sl-accent-hover": "#B91C1C",
+    "--sl-accent-contrast": "#FFFFFF",
+    "--sl-danger": "#EF4444",
+    "--sl-danger-text": "#FCA5A5",
+    "--sl-success": "#22C55E",
+    "--sl-success-text": "#86EFAC",
+    "--sl-warning-text": "#FDE68A"
+  }
+}

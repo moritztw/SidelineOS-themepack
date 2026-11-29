@@ -1,0 +1,28 @@
+{
+  "id": "mein-neues-theme",
+  "name": "Mein Neues Theme (Hell)",
+  "beschreibung": "Kurze Beschreibung des Themes. Datei kopieren, als <id>.json speichern und npm test ausführen.",
+  "colorScheme": "light",
+  "overrideTeamAccent": false,
+  "tokens": {
+    "--sl-color-scheme": "light",
+    "--sl-bg-canvas": "#F4F6F9",
+    "--sl-bg-topbar": "#E9EEF5",
+    "--sl-bg-surface": "#FFFFFF",
+    "--sl-bg-elevated": "#E2E8F0",
+    "--sl-border": "#CBD5E1",
+    "--sl-border-strong": "#94A3B8",
+    "--sl-text-heading": "#0F172A",
+    "--sl-text-primary": "#1E293B",
+    "--sl-text-muted": "#475569",
+    "--sl-text-subtle": "#526071",
+    "--sl-accent": "#2563EB",
+    "--sl-accent-hover": "#1D4ED8",
+    "--sl-accent-contrast": "#FFFFFF",
+    "--sl-danger": "#DC2626",
+    "--sl-danger-text": "#B91C1C",
+    "--sl-success": "#16A34A",
+    "--sl-success-text": "#15803D",
+    "--sl-warning-text": "#B45309"
+  }
+}

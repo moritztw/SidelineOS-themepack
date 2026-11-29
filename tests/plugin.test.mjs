@@ -4,40 +4,42 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import zlib from 'node:zlib';
+import { ladeThemeDateien } from '../scripts/sync-themes.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
-const RESERVIERTE_PLUGIN_IDS = new Set([
-  'hub',
-  'settings',
-  'settings-hub',
-  'team-settings',
-  'sysadmin',
-  'invite',
-  'share',
-  'auth',
-  'login',
-  'api',
-  'plugins',
-]);
-
-const GUELTIGE_PERMISSIONS = new Set([
-  'team:read',
-  'team:roster-read',
-  's3:team-rw',
-  's3:cleanup-queue',
-  'db:plugin-tables',
-  'share:public-links',
+const GUELTIGE_PERMISSIONS_V2 = new Set([
+  'db:plugin-schema',
+  'storage:team-rw',
+  'storage:club-rw',
   'notifications:send',
   'notifications:channel',
+  'share:public-links',
+  'theme:presets',
+  'ui:account-panel',
+  'ui:club-panel',
+  'ui:system-panel',
+  'storage:provider',
+  'core:org-manage',
+  'core:users-manage',
+  'core:plugins-manage',
+  'core:storage-quota-manage',
+  'core:storage-nodes-manage',
+  'dev:git-install',
 ]);
 
-const GUELTIGE_ICONS = new Set([
+const GUELTIGE_ICONS_V2 = new Set([
   'film',
   'book-open',
   'clipboard-check',
   'layers',
   'puzzle',
+  'users',
+  'hard-drive',
+  'mail',
+  'store',
+  'git-branch',
+  'shield',
 ]);
 
 const ALLE_ERFORDERLICHEN_TOKENS = [
@@ -88,43 +90,51 @@ function kontrast(hexA, hexB) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-test('plugin.manifest.json erfüllt alle Validierungsregeln von SidelineOS-Core (dev)', async () => {
-  const raw = await fs.readFile(path.join(ROOT_DIR, 'plugin.manifest.json'), 'utf8');
+test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core v0.2.0', async () => {
+  const raw = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'), 'utf8');
   const manifest = JSON.parse(raw);
 
   assert.equal(manifest.id, 'themepack');
-  assert.match(manifest.id, /^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/);
-  assert.equal(RESERVIERTE_PLUGIN_IDS.has(manifest.id), false);
+  assert.match(manifest.id, /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/);
   assert.ok(manifest.name.trim().length > 0);
-  assert.match(manifest.version, /^\d+\.\d+\.\d+/);
-  assert.equal(manifest.sdkVersion, '1.0');
-  assert.match(manifest.minCoreVersion, /^\d+\.\d+\.\d+/);
-  assert.match(manifest.dbPrefix, /^mod_[a-z0-9_]+_$/);
-  assert.ok(GUELTIGE_ICONS.has(manifest.icon));
-  assert.ok(manifest.status === 'AKTIV' || manifest.status === 'VORSCHAU');
-  assert.equal(typeof manifest.standardAktiviert, 'boolean');
-  assert.equal(manifest.hideHubTile, true);
-  assert.ok(Array.isArray(manifest.permissions));
+  assert.equal(manifest.version, '0.2.0');
+  assert.equal(manifest.sdkVersion, '2.0');
+  assert.equal(manifest.minCoreVersion, '0.2.0');
+  assert.equal(manifest.author, 'moritztw');
+  assert.equal(manifest.repositoryUrl, 'https://github.com/moritztw/SidelineOS-themepack');
+  assert.ok(GUELTIGE_ICONS_V2.has(manifest.icon));
+
+  assert.deepEqual(manifest.permissions, ['theme:presets']);
   for (const perm of manifest.permissions) {
-    assert.ok(GUELTIGE_PERMISSIONS.has(perm), `Unbekannte Permission: ${perm}`);
+    assert.ok(GUELTIGE_PERMISSIONS_V2.has(perm), `Unbekannte SDK-v2-Permission: ${perm}`);
   }
-  assert.equal(typeof manifest.settingsAnker, 'object');
-  assert.equal(
-    manifest.repositoryUrl,
-    'https://github.com/moritztw/SidelineOS-themepack'
-  );
+
+  assert.deepEqual(manifest.navigation, {
+    surface: 'headless',
+    scopes: ['global'],
+  });
+
+  // Veraltete SDK-v1.0-Felder dürfen nicht mehr vorhanden sein
+  for (const altFeld of ['autor', 'status', 'standardAktiviert', 'hideHubTile', 'dbPrefix', 'settingsAnker']) {
+    assert.equal(Object.hasOwn(manifest, altFeld), false, `Veraltetes v1-Feld gefunden: ${altFeld}`);
+  }
 });
 
-test('Alle Theme-Presets definieren alle 19 Tokens vollständig und bestehen WCAG AA Kontrast-Checks', async () => {
-  const raw = await fs.readFile(path.join(ROOT_DIR, 'plugin.manifest.json'), 'utf8');
-  const manifest = JSON.parse(raw);
+test('Einzeldateien in themes/*.json sind vollständig, WCAG-konform und synchron zu plugin.json', async () => {
+  const dateiPresets = await ladeThemeDateien(path.join(ROOT_DIR, 'themes'));
+  const manifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'plugin.json'), 'utf8'));
 
   assert.ok(Array.isArray(manifest.themes), 'manifest.themes muss ein Array sein');
-  assert.ok(manifest.themes.length >= 4, 'Kuratiertes ThemePack braucht mind. 4 Presets');
-  assert.ok(manifest.themes.length <= 20, 'Maximal 20 Presets pro Plugin erlaubt');
+  assert.deepEqual(
+    manifest.themes,
+    dateiPresets,
+    'plugin.json ist nicht synchron zu themes/*.json — bitte `npm run sync:themes` ausführen'
+  );
+  assert.ok(dateiPresets.length >= 4, 'ThemePack braucht mindestens 4 Presets');
+  assert.ok(dateiPresets.length <= 20, 'Maximal 20 Presets pro Plugin erlaubt');
 
   const geseheneIds = new Set();
-  for (const preset of manifest.themes) {
+  for (const preset of dateiPresets) {
     assert.match(preset.id, THEME_SLUG_REGEX, `Ungültige Theme-ID: ${preset.id}`);
     assert.equal(geseheneIds.has(preset.id), false, `Doppelte Theme-ID: ${preset.id}`);
     geseheneIds.add(preset.id);
@@ -152,22 +162,10 @@ test('Alle Theme-Presets definieren alle 19 Tokens vollständig und bestehen WCA
     const t = preset.tokens;
     const flaechen = [t['--sl-bg-canvas'], t['--sl-bg-surface'], t['--sl-bg-topbar'], t['--sl-bg-elevated']];
     for (const bg of flaechen) {
-      assert.ok(
-        kontrast(t['--sl-text-heading'], bg) >= 7.0,
-        `${preset.id}: Heading-Kontrast auf ${bg} zu niedrig`
-      );
-      assert.ok(
-        kontrast(t['--sl-text-primary'], bg) >= 7.0,
-        `${preset.id}: Primary-Kontrast auf ${bg} zu niedrig`
-      );
-      assert.ok(
-        kontrast(t['--sl-text-muted'], bg) >= 4.5,
-        `${preset.id}: Muted-Kontrast auf ${bg} < 4.5:1`
-      );
-      assert.ok(
-        kontrast(t['--sl-text-subtle'], bg) >= 4.5,
-        `${preset.id}: Subtle-Kontrast auf ${bg} < 4.5:1`
-      );
+      assert.ok(kontrast(t['--sl-text-heading'], bg) >= 7.0, `${preset.id}: Heading-Kontrast auf ${bg} < 7.0:1`);
+      assert.ok(kontrast(t['--sl-text-primary'], bg) >= 7.0, `${preset.id}: Primary-Kontrast auf ${bg} < 7.0:1`);
+      assert.ok(kontrast(t['--sl-text-muted'], bg) >= 4.5, `${preset.id}: Muted-Kontrast auf ${bg} < 4.5:1`);
+      assert.ok(kontrast(t['--sl-text-subtle'], bg) >= 4.5, `${preset.id}: Subtle-Kontrast auf ${bg} < 4.5:1`);
     }
 
     assert.ok(
@@ -189,48 +187,35 @@ test('Alle Theme-Presets definieren alle 19 Tokens vollständig und bestehen WCA
     }
   }
 
-  assert.ok(
-    manifest.themes.some((preset) => preset.colorScheme === 'light'),
-    'Mindestens ein Light-Theme muss enthalten sein'
-  );
-  assert.ok(
-    manifest.themes.some((preset) => preset.colorScheme === 'dark'),
-    'Mindestens ein Dark-Theme muss enthalten sein'
-  );
+  assert.ok(dateiPresets.some((p) => p.colorScheme === 'light'), 'Mindestens ein Light-Theme erforderlich');
+  assert.ok(dateiPresets.some((p) => p.colorScheme === 'dark'), 'Mindestens ein Dark-Theme erforderlich');
 });
 
-test('dist/client.js ist ein gültiges ESM-Bundle mit Core-ImportMap-Externals und semantischen sl-Tokens', async () => {
+test('dist/client.js ist ein schlankes Headless-ESM-Bundle gegen @sidelineos/plugin-sdk v2.0', async () => {
   const bundleCode = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'), 'utf8');
 
   assert.match(bundleCode, /from\s+["']@sidelineos\/plugin-sdk["']/);
-  assert.match(bundleCode, /from\s+["']react\/jsx-runtime["']/);
+  assert.match(bundleCode, /definierePlugin/);
   assert.doesNotMatch(bundleCode, /dangerouslySetInnerHTML/);
-  assert.doesNotMatch(bundleCode, /\b(?:bg|text|border)-slate-\d+/);
-  assert.match(bundleCode, /\bbg-sl-surface\b/);
-  assert.match(bundleCode, /\bbg-sl-canvas\b/);
-  assert.match(bundleCode, /\bborder-sl-border\b/);
-  assert.match(bundleCode, /\btext-sl-heading\b/);
-  assert.match(bundleCode, /\btext-sl-muted\b/);
   assert.match(bundleCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
 });
 
-test('src/sdk.d.ts bildet die SDK-Erweiterungen aus Core Issue #13 (PR1–PR3) ab', async () => {
+test('src/sdk.d.ts bildet den SDK-v2.0-Vertrag ab', async () => {
   const sdkTypes = await fs.readFile(path.join(ROOT_DIR, 'src/sdk.d.ts'), 'utf8');
-  assert.match(sdkTypes, /hideHubTile\?:\s*boolean/);
+  assert.match(sdkTypes, /SIDELINE_SDK_VERSION:\s*'2\.0'/);
+  assert.match(sdkTypes, /'theme:presets'/);
+  assert.match(sdkTypes, /interface PluginNavigationManifest/);
+  assert.match(sdkTypes, /export function definierePlugin/);
   assert.match(sdkTypes, /themes\?:\s*PluginThemePreset\[\]/);
-  assert.match(sdkTypes, /preferredTheme\?:\s*string/);
-  assert.match(sdkTypes, /interface PluginProviderKontext/);
-  assert.match(sdkTypes, /interface PluginProviderProps/);
-  assert.match(sdkTypes, /SIDELINE_CSS_TOKENS/);
 });
 
-test('Release-Packaging erzeugt valides USTAR .tar.gz ohne Symlinks oder Pfad-Traversal', async () => {
+test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json und dist/client.js', async () => {
   const { erzeugeTarGzBuffer } = await import(path.join(ROOT_DIR, 'scripts/pack.mjs'));
-  const manifestBuf = await fs.readFile(path.join(ROOT_DIR, 'plugin.manifest.json'));
+  const manifestBuf = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'));
   const clientBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'));
 
   const gz = erzeugeTarGzBuffer({
-    'plugin.manifest.json': manifestBuf,
+    'plugin.json': manifestBuf,
     'dist/client.js': clientBuf,
   });
 
@@ -251,8 +236,7 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz ohne Symlinks oder Pfad-Tr
       header.subarray(124, 136).toString('utf8').replace(/\0.*$/, '').trim(),
       8
     );
-    const typeflag = String.fromCharCode(header[156]);
-    assert.equal(typeflag, '0');
+    assert.equal(String.fromCharCode(header[156]), '0');
     assert.equal(name.includes('..'), false);
     assert.equal(name.startsWith('/'), false);
     eintraege.push(name);
@@ -260,14 +244,13 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz ohne Symlinks oder Pfad-Tr
     offset += Math.ceil(size / 512) * 512;
   }
 
-  assert.deepEqual(eintraege, ['dist/client.js', 'plugin.manifest.json']);
+  assert.deepEqual(eintraege, ['dist/client.js', 'plugin.json']);
 });
 
-test('Release-Workflow installiert ohne Peer-Resolution-Fehler (--legacy-peer-deps)', async () => {
-  const workflow = await fs.readFile(
-    path.join(ROOT_DIR, '.github/workflows/release.yml'),
-    'utf8'
-  );
+test('Release-Workflow veröffentlicht SDK-v2.0-Artefakte (themepack.tar.gz + plugin.json)', async () => {
+  const workflow = await fs.readFile(path.join(ROOT_DIR, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /npm ci --legacy-peer-deps/);
   assert.match(workflow, /npm install --legacy-peer-deps/);
+  assert.match(workflow, /build-release\/\*\.tar\.gz/);
+  assert.match(workflow, /build-release\/plugin\.json/);
 });

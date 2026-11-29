@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { synchronisierePluginManifest } from './sync-themes.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -16,6 +17,8 @@ const CORE_IMPORTMAP_EXTERNALS = [
 ];
 
 async function runBuild() {
+  const presets = await synchronisierePluginManifest(ROOT_DIR);
+
   await fs.rm(DIST_DIR, { recursive: true, force: true });
   await fs.mkdir(DIST_DIR, { recursive: true });
 
@@ -33,7 +36,9 @@ async function runBuild() {
   });
 
   const stat = await fs.stat(path.join(DIST_DIR, 'client.js'));
-  console.log(`Build abgeschlossen: dist/client.js (${stat.size} Bytes)`);
+  console.log(
+    `Build abgeschlossen: ${presets.length} Themes in plugin.json · dist/client.js (${stat.size} Bytes)`
+  );
 }
 
 runBuild().catch((err) => {

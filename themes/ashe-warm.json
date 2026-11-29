@@ -1,0 +1,28 @@
+{
+  "id": "ashe-warm",
+  "name": "Ashe Warm Paper (Hell)",
+  "beschreibung": "Ruhiges, warmes Elfenbein- und Sandstein-Farbklima (Ashe-inspiriert).",
+  "colorScheme": "light",
+  "overrideTeamAccent": false,
+  "tokens": {
+    "--sl-color-scheme": "light",
+    "--sl-bg-canvas": "#FAF7F2",
+    "--sl-bg-topbar": "#F3EDE4",
+    "--sl-bg-surface": "#FFFFFF",
+    "--sl-bg-elevated": "#EFE8DC",
+    "--sl-border": "#E2D9CB",
+    "--sl-border-strong": "#C5B9A5",
+    "--sl-text-heading": "#24201C",
+    "--sl-text-primary": "#332E29",
+    "--sl-text-muted": "#595046",
+    "--sl-text-subtle": "#62584E",
+    "--sl-accent": "#B45309",
+    "--sl-accent-hover": "#92400E",
+    "--sl-accent-contrast": "#FFFFFF",
+    "--sl-danger": "#DC2626",
+    "--sl-danger-text": "#B91C1C",
+    "--sl-success": "#16A34A",
+    "--sl-success-text": "#15803D",
+    "--sl-warning-text": "#92400E"
+  }
+}
