@@ -42,12 +42,15 @@ const GUELTIGE_ICONS_V2 = new Set([
   'shield',
 ]);
 
-const ALLE_ERFORDERLICHEN_TOKENS = [
+const ALLE_ERFORDERLICHEN_TOKENS_V2 = [
   '--sl-color-scheme',
   '--sl-bg-canvas',
   '--sl-bg-topbar',
   '--sl-bg-surface',
   '--sl-bg-elevated',
+  '--sl-bg-hover',
+  '--sl-bg-active',
+  '--sl-bg-overlay',
   '--sl-border',
   '--sl-border-strong',
   '--sl-text-heading',
@@ -57,16 +60,65 @@ const ALLE_ERFORDERLICHEN_TOKENS = [
   '--sl-accent',
   '--sl-accent-hover',
   '--sl-accent-contrast',
+  '--sl-accent-soft',
+  '--sl-ring-focus',
   '--sl-danger',
   '--sl-danger-text',
   '--sl-success',
   '--sl-success-text',
+  '--sl-warning',
   '--sl-warning-text',
+  '--sl-info',
+  '--sl-info-text',
+  '--sl-radius-sm',
+  '--sl-radius-md',
+  '--sl-radius-lg',
+  '--sl-border-width',
+  '--sl-accent-bar-height',
+  '--sl-backdrop-blur',
+  '--sl-surface-opacity',
+  '--sl-topbar-opacity',
+  '--sl-font-weight-heading',
+  '--sl-letter-spacing-body',
+  '--sl-letter-spacing-heading',
 ];
 
-const ERLAUBTE_THEME_TOKENS = new Set(ALLE_ERFORDERLICHEN_TOKENS);
+const ERLAUBTE_THEME_TOKENS = new Set(ALLE_ERFORDERLICHEN_TOKENS_V2);
 const THEME_SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?$/;
 const HEX_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+const ERLAUBTE_CARD_STYLES = new Set(['bordered', 'elevated', 'glass', 'brutalist']);
+const ERLAUBTE_NAV_STYLES = new Set(['underline', 'segmented', 'minimal']);
+const ERLAUBTE_SIDEBAR_STYLES = new Set(['floating', 'docked']);
+const ERLAUBTE_BUTTON_STYLES = new Set(['solid', 'soft', 'outline']);
+const ERLAUBTE_DENSITIES = new Set(['compact', 'comfortable', 'spacious']);
+const ERLAUBTE_SHADOWS = new Set(['none', 'subtle', 'soft', 'crisp', 'hard']);
+const ERLAUBTE_MOTIONS = new Set(['smooth', 'snappy', 'reduced']);
+const ERLAUBTE_BACKDROPS = new Set([
+  'none',
+  'radial-glow',
+  'linear-gradient',
+  'subtle-grid',
+  'subtle-dots',
+]);
+const ERLAUBTE_BORDER_WIDTHS = new Set(['0px', '1px', '1.5px', '2px']);
+const ERLAUBTE_HEADING_WEIGHTS = new Set(['500', '600', '700', '800']);
+const ERLAUBTE_CORE_FONTS = new Set([
+  'plus-jakarta-sans',
+  'dm-sans',
+  'manrope',
+  'outfit',
+  'bricolage-grotesque',
+  'barlow-condensed',
+  'public-sans',
+  'fraunces',
+  'lora',
+  'jetbrains-mono',
+  'ibm-plex-mono',
+  'system-sans',
+  'system-serif',
+  'system-mono',
+]);
 
 function relativeLuminanz(hex) {
   const clean = hex.replace('#', '');
@@ -90,14 +142,33 @@ function kontrast(hexA, hexB) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core v0.2.0', async () => {
+function pruefePxBereich(wert, min, max, label) {
+  const match = /^(\d+(?:\.\d+)?)px$/.exec(String(wert));
+  assert.ok(match, `${label}: Ungültiger Pixel-Wert "${wert}"`);
+  const num = Number(match[1]);
+  assert.ok(num >= min && num <= max, `${label}: ${num}px außerhalb [${min}, ${max}]`);
+}
+
+function pruefeEmBereich(wert, min, max, label) {
+  const match = /^(-?\d+(?:\.\d+)?)em$/.exec(String(wert));
+  assert.ok(match, `${label}: Ungültiger em-Wert "${wert}"`);
+  const num = Number(match[1]);
+  assert.ok(num >= min && num <= max, `${label}: ${num}em außerhalb [${min}, ${max}]`);
+}
+
+function pruefeOpacityBereich(wert, min, max, label) {
+  const num = Number(wert);
+  assert.ok(Number.isFinite(num) && num >= min && num <= max, `${label}: ${wert} außerhalb [${min}, ${max}]`);
+}
+
+test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core v0.2.0+', async () => {
   const raw = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'), 'utf8');
   const manifest = JSON.parse(raw);
 
   assert.equal(manifest.id, 'themepack');
   assert.match(manifest.id, /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/);
   assert.ok(manifest.name.trim().length > 0);
-  assert.equal(manifest.version, '0.2.0');
+  assert.equal(manifest.version, '0.3.0');
   assert.equal(manifest.sdkVersion, '2.0');
   assert.equal(manifest.minCoreVersion, '0.2.0');
   assert.equal(manifest.author, 'moritztw');
@@ -114,13 +185,12 @@ test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core 
     scopes: ['global'],
   });
 
-  // Veraltete SDK-v1.0-Felder dürfen nicht mehr vorhanden sein
   for (const altFeld of ['autor', 'status', 'standardAktiviert', 'hideHubTile', 'dbPrefix', 'settingsAnker']) {
     assert.equal(Object.hasOwn(manifest, altFeld), false, `Veraltetes v1-Feld gefunden: ${altFeld}`);
   }
 });
 
-test('Einzeldateien in themes/*.json sind vollständig, WCAG-konform und synchron zu plugin.json', async () => {
+test('Alle Theme-Dateien in themes/*.json erfüllen Theme Engine 2.0 (38 Tokens, Stil, Backdrop, Typografie, WCAG) und sind synchron zu plugin.json', async () => {
   const dateiPresets = await ladeThemeDateien(path.join(ROOT_DIR, 'themes'));
   const manifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'plugin.json'), 'utf8'));
 
@@ -130,7 +200,7 @@ test('Einzeldateien in themes/*.json sind vollständig, WCAG-konform und synchro
     dateiPresets,
     'plugin.json ist nicht synchron zu themes/*.json — bitte `npm run sync:themes` ausführen'
   );
-  assert.ok(dateiPresets.length >= 4, 'ThemePack braucht mindestens 4 Presets');
+  assert.equal(dateiPresets.length, 9, 'ThemePack v0.3.0 enthält 9 kuratierte Presets');
   assert.ok(dateiPresets.length <= 20, 'Maximal 20 Presets pro Plugin erlaubt');
 
   const geseheneIds = new Set();
@@ -139,26 +209,85 @@ test('Einzeldateien in themes/*.json sind vollständig, WCAG-konform und synchro
     assert.equal(geseheneIds.has(preset.id), false, `Doppelte Theme-ID: ${preset.id}`);
     geseheneIds.add(preset.id);
 
+    assert.equal(preset.schemaVersion, 2, `${preset.id}: schemaVersion muss 2 sein`);
     assert.ok(typeof preset.name === 'string' && preset.name.trim().length > 0);
     assert.ok(preset.colorScheme === 'dark' || preset.colorScheme === 'light');
     assert.equal(typeof preset.tokens, 'object');
 
-    for (const token of ALLE_ERFORDERLICHEN_TOKENS) {
-      assert.ok(
-        Object.hasOwn(preset.tokens, token),
-        `Preset "${preset.id}" fehlt Token "${token}"`
-      );
+    for (const token of ALLE_ERFORDERLICHEN_TOKENS_V2) {
+      assert.ok(Object.hasOwn(preset.tokens, token), `Preset "${preset.id}" fehlt Token "${token}"`);
     }
 
     for (const [token, wert] of Object.entries(preset.tokens)) {
       assert.ok(ERLAUBTE_THEME_TOKENS.has(token), `Unbekannter CSS-Token: ${token}`);
       if (token === '--sl-color-scheme') {
         assert.equal(wert, preset.colorScheme, `--sl-color-scheme muss colorScheme entsprechen (${preset.id})`);
+      } else if (token === '--sl-radius-sm') {
+        pruefePxBereich(wert, 0, 16, `${preset.id} ${token}`);
+      } else if (token === '--sl-radius-md') {
+        pruefePxBereich(wert, 0, 20, `${preset.id} ${token}`);
+      } else if (token === '--sl-radius-lg') {
+        pruefePxBereich(wert, 0, 28, `${preset.id} ${token}`);
+      } else if (token === '--sl-accent-bar-height') {
+        pruefePxBereich(wert, 2, 4, `${preset.id} ${token}`);
+      } else if (token === '--sl-backdrop-blur') {
+        pruefePxBereich(wert, 0, 24, `${preset.id} ${token}`);
+      } else if (token === '--sl-border-width') {
+        assert.ok(ERLAUBTE_BORDER_WIDTHS.has(wert), `${preset.id}: Ungültige border-width "${wert}"`);
+      } else if (token === '--sl-surface-opacity' || token === '--sl-topbar-opacity') {
+        pruefeOpacityBereich(wert, 0.72, 1, `${preset.id} ${token}`);
+      } else if (token === '--sl-font-weight-heading') {
+        assert.ok(ERLAUBTE_HEADING_WEIGHTS.has(wert), `${preset.id}: Ungültiges font-weight "${wert}"`);
+      } else if (token === '--sl-letter-spacing-body') {
+        pruefeEmBereich(wert, -0.02, 0.04, `${preset.id} ${token}`);
+      } else if (token === '--sl-letter-spacing-heading') {
+        pruefeEmBereich(wert, -0.04, 0.04, `${preset.id} ${token}`);
       } else {
-        assert.match(String(wert), HEX_REGEX, `Ungültiger Hex-Wert für ${token}: ${wert}`);
+        assert.match(String(wert), HEX_REGEX, `Ungültiger Hex-Wert für ${token} in ${preset.id}: ${wert}`);
       }
     }
 
+    // Deklarative Stil-Varianten (Theme Engine 2.0)
+    assert.ok(preset.style && typeof preset.style === 'object', `${preset.id}: style fehlt`);
+    assert.ok(ERLAUBTE_CARD_STYLES.has(preset.style.cardStyle), `${preset.id}: ungültiger cardStyle`);
+    assert.ok(ERLAUBTE_NAV_STYLES.has(preset.style.navStyle), `${preset.id}: ungültiger navStyle`);
+    assert.ok(ERLAUBTE_SIDEBAR_STYLES.has(preset.style.sidebarStyle), `${preset.id}: ungültiger sidebarStyle`);
+    assert.ok(ERLAUBTE_BUTTON_STYLES.has(preset.style.buttonStyle), `${preset.id}: ungültiger buttonStyle`);
+    assert.ok(ERLAUBTE_DENSITIES.has(preset.style.density), `${preset.id}: ungültige density`);
+    assert.ok(ERLAUBTE_SHADOWS.has(preset.style.shadow), `${preset.id}: ungültiger shadow`);
+    assert.ok(ERLAUBTE_MOTIONS.has(preset.style.motion), `${preset.id}: ungültige motion`);
+
+    // Backdrop-Konfiguration
+    assert.ok(preset.backdrop && typeof preset.backdrop === 'object', `${preset.id}: backdrop fehlt`);
+    assert.ok(ERLAUBTE_BACKDROPS.has(preset.backdrop.type), `${preset.id}: ungültiger backdrop.type`);
+    if (preset.backdrop.type !== 'none') {
+      if (preset.backdrop.colorA !== undefined) {
+        assert.match(preset.backdrop.colorA, HEX_REGEX, `${preset.id}: ungültige backdrop.colorA`);
+      }
+      if (preset.backdrop.colorB !== undefined) {
+        assert.match(preset.backdrop.colorB, HEX_REGEX, `${preset.id}: ungültige backdrop.colorB`);
+      }
+      if (preset.backdrop.opacity !== undefined) {
+        pruefeOpacityBereich(preset.backdrop.opacity, 0.02, 0.25, `${preset.id} backdrop.opacity`);
+      }
+      if (preset.backdrop.scale !== undefined) {
+        assert.ok(
+          preset.backdrop.scale >= 16 && preset.backdrop.scale <= 64,
+          `${preset.id}: backdrop.scale außerhalb [16, 64]`
+        );
+      }
+    }
+
+    // Typografie (nur erlaubte Core-Font-Presets)
+    assert.ok(preset.typography && typeof preset.typography === 'object', `${preset.id}: typography fehlt`);
+    for (const slot of ['display', 'sans', 'mono']) {
+      assert.ok(
+        ERLAUBTE_CORE_FONTS.has(preset.typography[slot]),
+        `${preset.id}: unbekanntes Core-Font-Preset "${preset.typography[slot]}" für ${slot}`
+      );
+    }
+
+    // WCAG-Kontrastprüfungen
     const t = preset.tokens;
     const flaechen = [t['--sl-bg-canvas'], t['--sl-bg-surface'], t['--sl-bg-topbar'], t['--sl-bg-elevated']];
     for (const bg of flaechen) {
@@ -177,7 +306,7 @@ test('Einzeldateien in themes/*.json sind vollständig, WCAG-konform und synchro
       `${preset.id}: Accent-Hover-Kontrast < 4.5:1`
     );
 
-    for (const statusToken of ['--sl-danger-text', '--sl-success-text', '--sl-warning-text']) {
+    for (const statusToken of ['--sl-danger-text', '--sl-success-text', '--sl-warning-text', '--sl-info-text']) {
       for (const bg of [t['--sl-bg-canvas'], t['--sl-bg-surface']]) {
         assert.ok(
           kontrast(t[statusToken], bg) >= 4.5,
@@ -200,13 +329,16 @@ test('dist/client.js ist ein schlankes Headless-ESM-Bundle gegen @sidelineos/plu
   assert.match(bundleCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
 });
 
-test('src/sdk.d.ts bildet den SDK-v2.0-Vertrag ab', async () => {
+test('src/sdk.d.ts bildet SDK v2.0 inkl. Theme Engine 2.0 vollständig ab', async () => {
   const sdkTypes = await fs.readFile(path.join(ROOT_DIR, 'src/sdk.d.ts'), 'utf8');
   assert.match(sdkTypes, /SIDELINE_SDK_VERSION:\s*'2\.0'/);
   assert.match(sdkTypes, /'theme:presets'/);
-  assert.match(sdkTypes, /interface PluginNavigationManifest/);
+  assert.match(sdkTypes, /interface PluginThemeStyleConfig/);
+  assert.match(sdkTypes, /interface PluginThemeBackdropConfig/);
+  assert.match(sdkTypes, /interface PluginThemeTypographyConfig/);
+  assert.match(sdkTypes, /'--sl-radius-lg'/);
+  assert.match(sdkTypes, /'--sl-backdrop-blur'/);
   assert.match(sdkTypes, /export function definierePlugin/);
-  assert.match(sdkTypes, /themes\?:\s*PluginThemePreset\[\]/);
 });
 
 test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json und dist/client.js', async () => {

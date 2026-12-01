@@ -1,7 +1,8 @@
 {
   "id": "outdoor-high-contrast",
   "name": "Outdoor High-Contrast (Hell)",
-  "beschreibung": "Maximaler Kontrast mit kräftigen Rahmen für direkte Sonne am Spielfeldrand.",
+  "beschreibung": "Maximaler Kontrast mit 2px-Rahmen, harten Schatten und reduzierter Bewegung für direkte Sonne am Spielfeldrand.",
+  "schemaVersion": 2,
   "colorScheme": "light",
   "overrideTeamAccent": true,
   "tokens": {
@@ -10,8 +11,11 @@
     "--sl-bg-topbar": "#F1F5F9",
     "--sl-bg-surface": "#FFFFFF",
     "--sl-bg-elevated": "#E2E8F0",
+    "--sl-bg-hover": "#E2E8F0",
+    "--sl-bg-active": "#CBD5E1",
+    "--sl-bg-overlay": "#FFFFFF",
     "--sl-border": "#475569",
-    "--sl-border-strong": "#1E293B",
+    "--sl-border-strong": "#0F172A",
     "--sl-text-heading": "#000000",
     "--sl-text-primary": "#0F172A",
     "--sl-text-muted": "#334155",
@@ -19,10 +23,43 @@
     "--sl-accent": "#1D4ED8",
     "--sl-accent-hover": "#1E40AF",
     "--sl-accent-contrast": "#FFFFFF",
+    "--sl-accent-soft": "#1D4ED824",
+    "--sl-ring-focus": "#0F172A",
     "--sl-danger": "#B91C1C",
     "--sl-danger-text": "#991B1B",
     "--sl-success": "#15803D",
     "--sl-success-text": "#166534",
-    "--sl-warning-text": "#92400E"
+    "--sl-warning": "#B45309",
+    "--sl-warning-text": "#78350F",
+    "--sl-info": "#1D4ED8",
+    "--sl-info-text": "#1E3A8A",
+    "--sl-radius-sm": "0px",
+    "--sl-radius-md": "2px",
+    "--sl-radius-lg": "4px",
+    "--sl-border-width": "2px",
+    "--sl-accent-bar-height": "4px",
+    "--sl-backdrop-blur": "0px",
+    "--sl-surface-opacity": "1",
+    "--sl-topbar-opacity": "1",
+    "--sl-font-weight-heading": "800",
+    "--sl-letter-spacing-body": "0.01em",
+    "--sl-letter-spacing-heading": "0em"
+  },
+  "style": {
+    "cardStyle": "brutalist",
+    "navStyle": "segmented",
+    "sidebarStyle": "docked",
+    "buttonStyle": "solid",
+    "density": "comfortable",
+    "shadow": "hard",
+    "motion": "reduced"
+  },
+  "backdrop": {
+    "type": "none"
+  },
+  "typography": {
+    "display": "barlow-condensed",
+    "sans": "public-sans",
+    "mono": "ibm-plex-mono"
   }
 }

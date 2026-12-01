@@ -1,7 +1,8 @@
 {
   "id": "pitch-oled",
   "name": "Pitch OLED (Dunkel)",
-  "beschreibung": "Tiefschwarzes Dark-Theme für abgedunkelte Film-Rooms und OLED-Displays.",
+  "beschreibung": "Tiefschwarzes Dark-Theme mit dezentem Radial-Glow und Outline-Aktionen für abgedunkelte Film-Rooms.",
+  "schemaVersion": 2,
   "colorScheme": "dark",
   "overrideTeamAccent": false,
   "tokens": {
@@ -10,6 +11,9 @@
     "--sl-bg-topbar": "#0A0C10",
     "--sl-bg-surface": "#0F1318",
     "--sl-bg-elevated": "#181E27",
+    "--sl-bg-hover": "#151A22",
+    "--sl-bg-active": "#1E2633",
+    "--sl-bg-overlay": "#12171F",
     "--sl-border": "#232B36",
     "--sl-border-strong": "#384352",
     "--sl-text-heading": "#FFFFFF",
@@ -19,10 +23,45 @@
     "--sl-accent": "#F59E0B",
     "--sl-accent-hover": "#FBBF24",
     "--sl-accent-contrast": "#0B0E11",
+    "--sl-accent-soft": "#F59E0B24",
+    "--sl-ring-focus": "#F59E0B",
     "--sl-danger": "#DC2626",
     "--sl-danger-text": "#FCA5A5",
     "--sl-success": "#16A34A",
     "--sl-success-text": "#86EFAC",
-    "--sl-warning-text": "#FDE68A"
+    "--sl-warning": "#F59E0B",
+    "--sl-warning-text": "#FDE68A",
+    "--sl-info": "#60A5FA",
+    "--sl-info-text": "#93C5FD",
+    "--sl-radius-sm": "4px",
+    "--sl-radius-md": "6px",
+    "--sl-radius-lg": "10px",
+    "--sl-border-width": "1px",
+    "--sl-accent-bar-height": "2px",
+    "--sl-backdrop-blur": "8px",
+    "--sl-surface-opacity": "1",
+    "--sl-topbar-opacity": "0.94",
+    "--sl-font-weight-heading": "600",
+    "--sl-letter-spacing-body": "0.01em",
+    "--sl-letter-spacing-heading": "-0.015em"
+  },
+  "style": {
+    "cardStyle": "bordered",
+    "navStyle": "minimal",
+    "sidebarStyle": "docked",
+    "buttonStyle": "outline",
+    "density": "compact",
+    "shadow": "none",
+    "motion": "snappy"
+  },
+  "backdrop": {
+    "type": "radial-glow",
+    "colorA": "#F59E0B",
+    "opacity": 0.07
+  },
+  "typography": {
+    "display": "manrope",
+    "sans": "manrope",
+    "mono": "jetbrains-mono"
   }
 }

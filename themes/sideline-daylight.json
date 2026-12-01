@@ -1,7 +1,8 @@
 {
   "id": "sideline-daylight",
   "name": "Sideline Daylight (Hell)",
-  "beschreibung": "Kontrastreiches Light-Theme für helle Räume und Tageslicht am Spielfeldrand.",
+  "beschreibung": "Ausgewogenes, kontrastreiches Light-Theme mit sanften Erhöhungen für helle Räume und Tageslicht.",
+  "schemaVersion": 2,
   "colorScheme": "light",
   "overrideTeamAccent": false,
   "tokens": {
@@ -10,6 +11,9 @@
     "--sl-bg-topbar": "#E9EEF5",
     "--sl-bg-surface": "#FFFFFF",
     "--sl-bg-elevated": "#E2E8F0",
+    "--sl-bg-hover": "#EDF2F7",
+    "--sl-bg-active": "#DCE5F0",
+    "--sl-bg-overlay": "#FFFFFF",
     "--sl-border": "#CBD5E1",
     "--sl-border-strong": "#94A3B8",
     "--sl-text-heading": "#0F172A",
@@ -19,10 +23,43 @@
     "--sl-accent": "#B45309",
     "--sl-accent-hover": "#92400E",
     "--sl-accent-contrast": "#FFFFFF",
+    "--sl-accent-soft": "#B453091F",
+    "--sl-ring-focus": "#B45309",
     "--sl-danger": "#DC2626",
     "--sl-danger-text": "#B91C1C",
     "--sl-success": "#16A34A",
     "--sl-success-text": "#15803D",
-    "--sl-warning-text": "#B45309"
+    "--sl-warning": "#D97706",
+    "--sl-warning-text": "#92400E",
+    "--sl-info": "#2563EB",
+    "--sl-info-text": "#1D4ED8",
+    "--sl-radius-sm": "6px",
+    "--sl-radius-md": "8px",
+    "--sl-radius-lg": "12px",
+    "--sl-border-width": "1px",
+    "--sl-accent-bar-height": "2px",
+    "--sl-backdrop-blur": "8px",
+    "--sl-surface-opacity": "1",
+    "--sl-topbar-opacity": "0.94",
+    "--sl-font-weight-heading": "600",
+    "--sl-letter-spacing-body": "0.005em",
+    "--sl-letter-spacing-heading": "-0.015em"
+  },
+  "style": {
+    "cardStyle": "elevated",
+    "navStyle": "underline",
+    "sidebarStyle": "docked",
+    "buttonStyle": "solid",
+    "density": "comfortable",
+    "shadow": "subtle",
+    "motion": "smooth"
+  },
+  "backdrop": {
+    "type": "none"
+  },
+  "typography": {
+    "display": "plus-jakarta-sans",
+    "sans": "dm-sans",
+    "mono": "jetbrains-mono"
   }
 }

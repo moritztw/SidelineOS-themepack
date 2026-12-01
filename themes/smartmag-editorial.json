@@ -1,7 +1,8 @@
 {
   "id": "smartmag-editorial",
   "name": "SmartMag Editorial (Dunkel)",
-  "beschreibung": "Scharfes Graphit-Design mit Editorial-Rot für datenreiche Ansichten (SmartMag-inspiriert).",
+  "beschreibung": "Scharfes Graphit-Design mit Editorial-Rot, kantigen Radien und kompakter Datendichte (SmartMag-inspiriert).",
+  "schemaVersion": 2,
   "colorScheme": "dark",
   "overrideTeamAccent": true,
   "tokens": {
@@ -10,6 +11,9 @@
     "--sl-bg-topbar": "#15181C",
     "--sl-bg-surface": "#1A1D22",
     "--sl-bg-elevated": "#242830",
+    "--sl-bg-hover": "#22262D",
+    "--sl-bg-active": "#2B303A",
+    "--sl-bg-overlay": "#1E2228",
     "--sl-border": "#2C313A",
     "--sl-border-strong": "#444B57",
     "--sl-text-heading": "#FFFFFF",
@@ -19,10 +23,43 @@
     "--sl-accent": "#D6343A",
     "--sl-accent-hover": "#B91C1C",
     "--sl-accent-contrast": "#FFFFFF",
+    "--sl-accent-soft": "#D6343A29",
+    "--sl-ring-focus": "#D6343A",
     "--sl-danger": "#EF4444",
     "--sl-danger-text": "#FCA5A5",
     "--sl-success": "#22C55E",
     "--sl-success-text": "#86EFAC",
-    "--sl-warning-text": "#FDE68A"
+    "--sl-warning": "#F59E0B",
+    "--sl-warning-text": "#FDE68A",
+    "--sl-info": "#60A5FA",
+    "--sl-info-text": "#93C5FD",
+    "--sl-radius-sm": "2px",
+    "--sl-radius-md": "4px",
+    "--sl-radius-lg": "6px",
+    "--sl-border-width": "1px",
+    "--sl-accent-bar-height": "3px",
+    "--sl-backdrop-blur": "6px",
+    "--sl-surface-opacity": "1",
+    "--sl-topbar-opacity": "0.96",
+    "--sl-font-weight-heading": "700",
+    "--sl-letter-spacing-body": "0.005em",
+    "--sl-letter-spacing-heading": "0.01em"
+  },
+  "style": {
+    "cardStyle": "bordered",
+    "navStyle": "underline",
+    "sidebarStyle": "docked",
+    "buttonStyle": "solid",
+    "density": "compact",
+    "shadow": "crisp",
+    "motion": "snappy"
+  },
+  "backdrop": {
+    "type": "none"
+  },
+  "typography": {
+    "display": "barlow-condensed",
+    "sans": "manrope",
+    "mono": "jetbrains-mono"
   }
 }

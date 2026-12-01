@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { PluginThemePreset } from '@sidelineos/plugin-sdk';
+import type { PluginThemePreset, SidelineCssToken } from '@sidelineos/plugin-sdk';
 import { Palette } from 'lucide-react';
 import {
   CORE_STANDARD_THEME_PRESET,
   SIDELINE_STANDARD_THEME_TOKENS,
+  STANDARD_THEME_STYLE_CONFIG,
   berechneRelativeLuminanz,
   ermittleTeamAkzentTokens,
+  erzeugeSicheresBackdropCss,
+  hexZuRgba,
+  loeseFontStack,
+  loeseSchattenCss,
 } from './dev/sdkShim.ts';
 import themePlugin from './client.tsx';
 
@@ -50,14 +55,20 @@ export default function App() {
   const activePreset: PluginThemePreset =
     presets.find((p) => p.id === selectedId) ?? CORE_STANDARD_THEME_PRESET;
 
+  const activeStyle = useMemo(
+    () => ({ ...STANDARD_THEME_STYLE_CONFIG, ...activePreset.style }),
+    [activePreset]
+  );
+
   const mergedTokens = useMemo(() => {
-    const tokens: Record<string, string> = {
+    const tokens: Record<SidelineCssToken, string> = {
       ...SIDELINE_STANDARD_THEME_TOKENS,
       ...activePreset.tokens,
+      '--sl-color-scheme': activePreset.colorScheme,
     };
 
     if (!activePreset.overrideTeamAccent && selectedId !== 'default') {
-      const teamTokens = ermittleTeamAkzentTokens(teamAccent);
+      const teamTokens = ermittleTeamAkzentTokens(teamAccent, activePreset.colorScheme);
       if (teamTokens) {
         Object.assign(tokens, teamTokens);
       }
@@ -70,14 +81,73 @@ export default function App() {
     const root = document.documentElement;
     root.classList.remove('dark', 'light');
     root.classList.add(activePreset.colorScheme);
+    root.dataset.slCard = activeStyle.cardStyle;
+    root.dataset.slNav = activeStyle.navStyle;
+    root.dataset.slButton = activeStyle.buttonStyle;
+    root.dataset.slDensity = activeStyle.density;
+
     for (const [token, value] of Object.entries(mergedTokens)) {
       root.style.setProperty(token, value);
     }
-  }, [activePreset, mergedTokens]);
+
+    const surfaceOpacity = Number(mergedTokens['--sl-surface-opacity']) || 1;
+    const topbarOpacity = Number(mergedTokens['--sl-topbar-opacity']) || 0.95;
+    const backdropCss = erzeugeSicheresBackdropCss(activePreset.backdrop, mergedTokens);
+
+    root.style.setProperty(
+      '--sl-bg-surface-rendered',
+      activeStyle.cardStyle === 'glass'
+        ? hexZuRgba(mergedTokens['--sl-bg-surface'], surfaceOpacity)
+        : mergedTokens['--sl-bg-surface']
+    );
+    root.style.setProperty(
+      '--sl-bg-topbar-rendered',
+      hexZuRgba(mergedTokens['--sl-bg-topbar'], topbarOpacity)
+    );
+    root.style.setProperty(
+      '--sl-shadow-surface',
+      loeseSchattenCss(activeStyle.shadow, activePreset.colorScheme, mergedTokens['--sl-border-strong'])
+    );
+    root.style.setProperty('--sl-canvas-bg-image', backdropCss.image);
+    root.style.setProperty('--sl-canvas-bg-size', backdropCss.size);
+    root.style.setProperty(
+      '--sl-font-display',
+      loeseFontStack(activePreset.typography?.display, 'plus-jakarta-sans')
+    );
+    root.style.setProperty(
+      '--sl-font-sans',
+      loeseFontStack(activePreset.typography?.sans, 'dm-sans')
+    );
+    root.style.setProperty(
+      '--sl-font-mono',
+      loeseFontStack(activePreset.typography?.mono, 'jetbrains-mono')
+    );
+  }, [activePreset, activeStyle, mergedTokens]);
+
+  const primaryBtnStyle =
+    activeStyle.buttonStyle === 'soft'
+      ? {
+          backgroundColor: mergedTokens['--sl-accent-soft'],
+          color: mergedTokens['--sl-text-heading'],
+          border: `${mergedTokens['--sl-border-width']} solid ${mergedTokens['--sl-accent']}`,
+          borderRadius: mergedTokens['--sl-radius-md'],
+        }
+      : activeStyle.buttonStyle === 'outline'
+        ? {
+            backgroundColor: 'transparent',
+            color: mergedTokens['--sl-text-heading'],
+            border: `${mergedTokens['--sl-border-width']} solid ${mergedTokens['--sl-accent']}`,
+            borderRadius: mergedTokens['--sl-radius-md'],
+          }
+        : {
+            backgroundColor: mergedTokens['--sl-accent'],
+            color: mergedTokens['--sl-accent-contrast'],
+            borderRadius: mergedTokens['--sl-radius-md'],
+          };
 
   return (
-    <div className="min-h-screen bg-sl-canvas text-sl-primary">
-      <header className="sticky top-0 z-20 border-b border-sl-border bg-sl-topbar px-6 py-3">
+    <div className="min-h-screen text-sl-primary">
+      <header className="sl-topbar sticky top-0 z-20 px-6 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-display text-base font-bold text-sl-heading">
@@ -85,7 +155,7 @@ export default function App() {
             </span>
             <span className="text-sl-border-strong">/</span>
             <span className="text-xs font-medium text-sl-muted">
-              ThemePack Studio · SDK v{themePlugin.manifest.sdkVersion}
+              ThemePack Studio · Theme Engine 2.0
             </span>
           </div>
 
@@ -95,7 +165,8 @@ export default function App() {
               <select
                 value={selectedId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="rounded border border-sl-border bg-sl-surface px-2.5 py-1 text-xs font-medium text-sl-heading focus:border-sl-accent focus:outline-none"
+                style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+                className="border border-sl-border bg-sl-surface px-2.5 py-1 text-xs font-medium text-sl-heading focus:border-sl-accent focus:outline-none"
               >
                 <option value="default">SidelineOS Standard (Dark)</option>
                 {presets.map((preset) => (
@@ -111,7 +182,8 @@ export default function App() {
               <select
                 value={teamAccent}
                 onChange={(e) => setTeamAccent(e.target.value)}
-                className="rounded border border-sl-border bg-sl-surface px-2.5 py-1 text-xs font-medium text-sl-heading focus:border-sl-accent focus:outline-none"
+                style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+                className="border border-sl-border bg-sl-surface px-2.5 py-1 text-xs font-medium text-sl-heading focus:border-sl-accent focus:outline-none"
               >
                 {PREVIEW_TEAM_COLORS.map((c) => (
                   <option key={c.hex} value={c.hex}>
@@ -125,10 +197,10 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-5xl space-y-6 px-6 py-6">
-        <section className="space-y-4 rounded-lg border border-sl-border bg-sl-surface p-5">
+        <section className="sl-card space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-base font-semibold text-sl-heading">{activePreset.name}</h1>
+              <h1 className="text-base text-sl-heading">{activePreset.name}</h1>
               <p className="text-xs text-sl-muted">
                 {activePreset.beschreibung ?? 'Core Standard-Erscheinungsbild'}
               </p>
@@ -136,21 +208,50 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="rounded-md border border-sl-border bg-sl-elevated px-3 py-1.5 text-xs font-medium text-sl-primary transition-colors hover:border-sl-border-strong"
+                style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+                className="border border-sl-border bg-sl-elevated px-3 py-1.5 text-xs font-medium text-sl-primary transition-colors hover:border-sl-border-strong"
               >
                 Sekundär
               </button>
               <button
                 type="button"
-                className="rounded-md bg-sl-accent px-3.5 py-1.5 text-xs font-semibold text-sl-accent-contrast transition-colors hover:bg-sl-accent-hover"
+                style={primaryBtnStyle}
+                className="px-3.5 py-1.5 text-xs font-semibold transition-colors"
               >
                 Primär-Aktion
               </button>
             </div>
           </div>
 
+          <div className="flex flex-wrap gap-2 border-t border-sl-border pt-3 font-mono text-[11px] text-sl-muted">
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              card:{activeStyle.cardStyle}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              shadow:{activeStyle.shadow}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              nav:{activeStyle.navStyle}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              btn:{activeStyle.buttonStyle}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              density:{activeStyle.density}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              backdrop:{activePreset.backdrop?.type ?? 'none'}
+            </span>
+            <span className="rounded border border-sl-border bg-sl-canvas px-2 py-0.5">
+              display:{activePreset.typography?.display ?? 'plus-jakarta-sans'}
+            </span>
+          </div>
+
           <div className="grid grid-cols-2 gap-3 border-t border-sl-border pt-3 text-xs sm:grid-cols-4">
-            <div className="rounded border border-sl-border bg-sl-canvas px-3 py-2">
+            <div
+              style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+              className="border border-sl-border bg-sl-canvas px-3 py-2"
+            >
               <div className="text-sl-subtle">Heading / Surface</div>
               <div className="font-mono font-semibold text-sl-heading">
                 {kontrastVerhaeltnis(
@@ -159,7 +260,10 @@ export default function App() {
                 )}
               </div>
             </div>
-            <div className="rounded border border-sl-border bg-sl-canvas px-3 py-2">
+            <div
+              style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+              className="border border-sl-border bg-sl-canvas px-3 py-2"
+            >
               <div className="text-sl-subtle">Muted / Canvas</div>
               <div className="font-mono font-semibold text-sl-primary">
                 {kontrastVerhaeltnis(
@@ -168,7 +272,10 @@ export default function App() {
                 )}
               </div>
             </div>
-            <div className="rounded border border-sl-border bg-sl-canvas px-3 py-2">
+            <div
+              style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+              className="border border-sl-border bg-sl-canvas px-3 py-2"
+            >
               <div className="text-sl-subtle">Accent Button</div>
               <div className="font-mono font-semibold text-sl-primary">
                 {kontrastVerhaeltnis(
@@ -177,10 +284,14 @@ export default function App() {
                 )}
               </div>
             </div>
-            <div className="rounded border border-sl-border bg-sl-canvas px-3 py-2">
+            <div
+              style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+              className="border border-sl-border bg-sl-canvas px-3 py-2"
+            >
               <div className="text-sl-subtle">Status-Kontrast</div>
               <div className="flex items-center gap-2 font-medium">
                 <span className="text-sl-success-text">OK</span>
+                <span className="text-sl-info-text">Info</span>
                 <span className="text-sl-warning-text">Warn</span>
                 <span className="text-sl-danger-text">Err</span>
               </div>
@@ -188,22 +299,22 @@ export default function App() {
           </div>
         </section>
 
-        <section className="space-y-4 rounded-lg border border-sl-border bg-sl-surface p-5">
+        <section className="sl-card space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sl-border pb-3">
             <div className="flex items-center gap-2">
               <Palette className="h-4 w-4 text-sl-accent" aria-hidden="true" />
               <div>
-                <h2 className="text-sm font-semibold text-sl-heading">
-                  Lokale Vorschau ({presets.length} Dateien in themes/*.json)
+                <h2 className="text-sm text-sl-heading">
+                  Lokale Vorschau ({presets.length} Themes in themes/*.json)
                 </h2>
                 <p className="text-xs text-sl-muted">
-                  Klicke auf eine Karte, um das Theme live zu testen. Im Core läuft das Plugin rein
-                  headless über plugin.json.
+                  Klicke auf eine Karte, um Farben, Radien, Schatten, Backdrop und Typografie live
+                  zu prüfen.
                 </p>
               </div>
             </div>
             <span className="font-mono text-[11px] text-sl-subtle">
-              v{themePlugin.manifest.version} · headless
+              v{themePlugin.manifest.version} · headless · schema v2
             </span>
           </div>
 
@@ -213,10 +324,14 @@ export default function App() {
               const topbar = preset.tokens['--sl-bg-topbar'] ?? '#0F1318';
               const surface = preset.tokens['--sl-bg-surface'] ?? '#13171D';
               const border = preset.tokens['--sl-border'] ?? '#232933';
+              const borderStrong = preset.tokens['--sl-border-strong'] ?? border;
               const heading = preset.tokens['--sl-text-heading'] ?? '#FFFFFF';
               const muted = preset.tokens['--sl-text-muted'] ?? '#8B949E';
               const accent = preset.tokens['--sl-accent'] ?? '#F59E0B';
               const accentContrast = preset.tokens['--sl-accent-contrast'] ?? '#0B0E11';
+              const radiusMd = preset.tokens['--sl-radius-md'] ?? '6px';
+              const borderWidth = preset.tokens['--sl-border-width'] ?? '1px';
+              const cardStyle = preset.style?.cardStyle ?? 'bordered';
               const istAktiv = selectedId === preset.id;
 
               return (
@@ -224,7 +339,8 @@ export default function App() {
                   key={preset.id}
                   type="button"
                   onClick={() => setSelectedId(preset.id)}
-                  className={`flex flex-col justify-between gap-3 rounded-lg border p-4 text-left transition-colors ${
+                  style={{ borderRadius: mergedTokens['--sl-radius-md'] }}
+                  className={`flex flex-col justify-between gap-3 border p-4 text-left transition-colors ${
                     istAktiv
                       ? 'border-sl-accent bg-sl-canvas'
                       : 'border-sl-border bg-sl-canvas hover:border-sl-border-strong'
@@ -237,39 +353,58 @@ export default function App() {
                         {preset.colorScheme === 'light' ? 'Hell' : 'Dunkel'}
                       </span>
                     </div>
-                    <div className="font-mono text-[10px] text-sl-subtle">
-                      themes/{preset.id}.json
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-sl-subtle">
+                      <span>themes/{preset.id}.json</span>
+                      <span>{cardStyle}</span>
                     </div>
                   </div>
 
                   <div
-                    className="w-full overflow-hidden rounded-md border"
-                    style={{ backgroundColor: canvas, borderColor: border }}
+                    className="w-full overflow-hidden"
+                    style={{
+                      backgroundColor: canvas,
+                      border: `${borderWidth} solid ${border}`,
+                      borderRadius: radiusMd,
+                      boxShadow:
+                        cardStyle === 'brutalist' ? `3px 3px 0 0 ${borderStrong}` : undefined,
+                    }}
                   >
                     <div
-                      className="flex items-center justify-between border-b px-2.5 py-1.5"
-                      style={{ backgroundColor: topbar, borderColor: border }}
+                      className="flex items-center justify-between px-2.5 py-1.5"
+                      style={{
+                        backgroundColor: topbar,
+                        borderBottom: `${borderWidth} solid ${border}`,
+                      }}
                     >
                       <span className="text-[11px] font-semibold" style={{ color: heading }}>
                         SidelineOS
                       </span>
                       <span
-                        className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
-                        style={{ backgroundColor: accent, color: accentContrast }}
+                        className="px-1.5 py-0.5 text-[9px] font-semibold"
+                        style={{
+                          backgroundColor: accent,
+                          color: accentContrast,
+                          borderRadius: preset.tokens['--sl-radius-sm'] ?? '4px',
+                        }}
                       >
                         Öffnen
                       </span>
                     </div>
                     <div className="p-2">
                       <div
-                        className="rounded border px-2 py-1.5"
-                        style={{ backgroundColor: surface, borderColor: border }}
+                        className="px-2 py-1.5"
+                        style={{
+                          backgroundColor: surface,
+                          border: `${borderWidth} solid ${border}`,
+                          borderRadius: preset.tokens['--sl-radius-sm'] ?? '4px',
+                        }}
                       >
                         <div className="text-[11px] font-medium" style={{ color: heading }}>
                           Taktik-Übersicht
                         </div>
                         <div className="text-[10px]" style={{ color: muted }}>
-                          Playbook &amp; Film Room
+                          {preset.typography?.display ?? 'plus-jakarta-sans'} ·{' '}
+                          {preset.backdrop?.type ?? 'none'}
                         </div>
                       </div>
                     </div>

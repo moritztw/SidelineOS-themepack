@@ -1,7 +1,8 @@
 {
   "id": "generatepress-clean",
   "name": "Clean Press (Hell)",
-  "beschreibung": "Minimalistisch, klares Off-White & neutrale Slate-Abstufungen (GeneratePress-inspiriert).",
+  "beschreibung": "Minimalistisch, luftiges Off-White mit weichen Schatten und klarer Typografie (GeneratePress-inspiriert).",
+  "schemaVersion": 2,
   "colorScheme": "light",
   "overrideTeamAccent": false,
   "tokens": {
@@ -10,6 +11,9 @@
     "--sl-bg-topbar": "#FFFFFF",
     "--sl-bg-surface": "#FFFFFF",
     "--sl-bg-elevated": "#EDF0F4",
+    "--sl-bg-hover": "#F1F4F8",
+    "--sl-bg-active": "#E4E9F0",
+    "--sl-bg-overlay": "#FFFFFF",
     "--sl-border": "#DDE2E7",
     "--sl-border-strong": "#B8C2CC",
     "--sl-text-heading": "#111827",
@@ -19,10 +23,43 @@
     "--sl-accent": "#1E73BE",
     "--sl-accent-hover": "#165A96",
     "--sl-accent-contrast": "#FFFFFF",
+    "--sl-accent-soft": "#1E73BE1F",
+    "--sl-ring-focus": "#1E73BE",
     "--sl-danger": "#DC2626",
     "--sl-danger-text": "#B91C1C",
     "--sl-success": "#16A34A",
     "--sl-success-text": "#15803D",
-    "--sl-warning-text": "#B45309"
+    "--sl-warning": "#D97706",
+    "--sl-warning-text": "#92400E",
+    "--sl-info": "#0284C7",
+    "--sl-info-text": "#0369A1",
+    "--sl-radius-sm": "4px",
+    "--sl-radius-md": "6px",
+    "--sl-radius-lg": "10px",
+    "--sl-border-width": "1px",
+    "--sl-accent-bar-height": "2px",
+    "--sl-backdrop-blur": "6px",
+    "--sl-surface-opacity": "1",
+    "--sl-topbar-opacity": "0.96",
+    "--sl-font-weight-heading": "600",
+    "--sl-letter-spacing-body": "0em",
+    "--sl-letter-spacing-heading": "-0.015em"
+  },
+  "style": {
+    "cardStyle": "elevated",
+    "navStyle": "minimal",
+    "sidebarStyle": "floating",
+    "buttonStyle": "solid",
+    "density": "spacious",
+    "shadow": "soft",
+    "motion": "smooth"
+  },
+  "backdrop": {
+    "type": "none"
+  },
+  "typography": {
+    "display": "public-sans",
+    "sans": "public-sans",
+    "mono": "ibm-plex-mono"
   }
 }

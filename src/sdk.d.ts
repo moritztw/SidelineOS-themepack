@@ -94,6 +94,9 @@ declare module '@sidelineos/plugin-sdk' {
     | '--sl-bg-topbar'
     | '--sl-bg-surface'
     | '--sl-bg-elevated'
+    | '--sl-bg-hover'
+    | '--sl-bg-active'
+    | '--sl-bg-overlay'
     | '--sl-border'
     | '--sl-border-strong'
     | '--sl-text-heading'
@@ -103,20 +106,106 @@ declare module '@sidelineos/plugin-sdk' {
     | '--sl-accent'
     | '--sl-accent-hover'
     | '--sl-accent-contrast'
+    | '--sl-accent-soft'
+    | '--sl-ring-focus'
     | '--sl-danger'
     | '--sl-danger-text'
     | '--sl-success'
     | '--sl-success-text'
-    | '--sl-warning-text';
+    | '--sl-warning'
+    | '--sl-warning-text'
+    | '--sl-info'
+    | '--sl-info-text'
+    | '--sl-radius-sm'
+    | '--sl-radius-md'
+    | '--sl-radius-lg'
+    | '--sl-border-width'
+    | '--sl-accent-bar-height'
+    | '--sl-backdrop-blur'
+    | '--sl-surface-opacity'
+    | '--sl-topbar-opacity'
+    | '--sl-font-weight-heading'
+    | '--sl-letter-spacing-body'
+    | '--sl-letter-spacing-heading';
+
+  export type ThemeCardStyle = 'bordered' | 'elevated' | 'glass' | 'brutalist';
+  export type ThemeNavStyle = 'underline' | 'segmented' | 'minimal';
+  export type ThemeSidebarStyle = 'floating' | 'docked';
+  export type ThemeButtonStyle = 'solid' | 'soft' | 'outline';
+  export type ThemeDensity = 'compact' | 'comfortable' | 'spacious';
+  export type ThemeShadowPreset = 'none' | 'subtle' | 'soft' | 'crisp' | 'hard';
+  export type ThemeMotionPreset = 'smooth' | 'snappy' | 'reduced';
+  export type ThemeBackdropType =
+    | 'none'
+    | 'radial-glow'
+    | 'linear-gradient'
+    | 'subtle-grid'
+    | 'subtle-dots';
+
+  export type CoreFontPresetId =
+    | 'plus-jakarta-sans'
+    | 'dm-sans'
+    | 'manrope'
+    | 'outfit'
+    | 'bricolage-grotesque'
+    | 'barlow-condensed'
+    | 'public-sans'
+    | 'fraunces'
+    | 'lora'
+    | 'jetbrains-mono'
+    | 'ibm-plex-mono'
+    | 'system-sans'
+    | 'system-serif'
+    | 'system-mono';
+
+  export interface PluginThemeStyleConfig {
+    cardStyle?: ThemeCardStyle;
+    navStyle?: ThemeNavStyle;
+    sidebarStyle?: ThemeSidebarStyle;
+    buttonStyle?: ThemeButtonStyle;
+    density?: ThemeDensity;
+    shadow?: ThemeShadowPreset;
+    motion?: ThemeMotionPreset;
+  }
+
+  export interface PluginThemeBackdropConfig {
+    type: ThemeBackdropType;
+    colorA?: string;
+    colorB?: string;
+    opacity?: number;
+    angle?: number;
+    scale?: number;
+  }
+
+  export interface PluginThemeFontDeclaration {
+    family: string;
+    file: string;
+    weight?: string;
+    style?: 'normal' | 'italic';
+  }
+
+  export interface PluginThemeTypographyConfig {
+    display?: string;
+    sans?: string;
+    mono?: string;
+  }
 
   export interface PluginThemePreset {
     id: string;
     name: string;
     beschreibung?: string;
+    schemaVersion?: 1 | 2;
     colorScheme: 'dark' | 'light';
     tokens: Partial<Record<SidelineCssToken, string>>;
     overrideTeamAccent?: boolean;
+    style?: PluginThemeStyleConfig;
+    backdrop?: PluginThemeBackdropConfig;
+    typography?: PluginThemeTypographyConfig;
+    fonts?: PluginThemeFontDeclaration[];
   }
+
+  export const ERLAUBTE_CORE_FONT_PRESETS: Record<CoreFontPresetId, string>;
+  export const STANDARD_THEME_STYLE_CONFIG: Required<PluginThemeStyleConfig>;
 
   export type PluginIconName =
     | 'film'
