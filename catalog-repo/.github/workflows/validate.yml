@@ -1,0 +1,21 @@
+name: Validate Theme Catalog
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Theme-Katalog, Tokens, WCAG & SHA-256 prüfen
+        run: node scripts/validate-catalog.mjs

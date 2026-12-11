@@ -70,19 +70,30 @@ async function sammleDateien(dir, relPrefix, ziel) {
 async function packPlugin() {
   const manifestPath = path.join(ROOT_DIR, 'plugin.json');
   const distDir = path.join(ROOT_DIR, 'dist');
+  const migrationsDir = path.join(ROOT_DIR, 'migrations');
   const clientJsPath = path.join(distDir, 'client.js');
+  const serverJsPath = path.join(distDir, 'server.js');
 
   await fs.access(manifestPath);
   await fs.access(clientJsPath);
+  await fs.access(serverJsPath);
 
   const manifestBuf = await fs.readFile(manifestPath);
   const manifest = JSON.parse(manifestBuf.toString('utf8'));
   const bundleName = `${manifest.id}.tar.gz`;
 
+  // Nur Laufzeit-Artefakte packen (catalog-repo/ bleibt explizit außerhalb des Plugin-Tarballs)
   const dateien = {
     'plugin.json': manifestBuf,
   };
   await sammleDateien(distDir, 'dist', dateien);
+
+  try {
+    await fs.access(migrationsDir);
+    await sammleDateien(migrationsDir, 'migrations', dateien);
+  } catch {
+    // Keine SQL-Migrationen vorhanden
+  }
 
   const tarGzBuffer = erzeugeTarGzBuffer(dateien);
   const sha256 = crypto.createHash('sha256').update(tarGzBuffer).digest('hex');
@@ -98,7 +109,9 @@ async function packPlugin() {
   );
   await fs.copyFile(manifestPath, path.join(RELEASE_DIR, 'plugin.json'));
 
-  console.log(`Release-Paket erstellt: build-release/${bundleName} (sha256: ${sha256})`);
+  console.log(
+    `Release-Paket erstellt: build-release/${bundleName} (${Object.keys(dateien).length} Dateien, sha256: ${sha256})`
+  );
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

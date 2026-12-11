@@ -168,14 +168,14 @@ test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core 
   assert.equal(manifest.id, 'themepack');
   assert.match(manifest.id, /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/);
   assert.ok(manifest.name.trim().length > 0);
-  assert.equal(manifest.version, '0.3.0');
+  assert.equal(manifest.version, '0.4.0');
   assert.equal(manifest.sdkVersion, '2.0');
   assert.equal(manifest.minCoreVersion, '0.2.0');
   assert.equal(manifest.author, 'moritztw');
   assert.equal(manifest.repositoryUrl, 'https://github.com/moritztw/SidelineOS-themepack');
   assert.ok(GUELTIGE_ICONS_V2.has(manifest.icon));
 
-  assert.deepEqual(manifest.permissions, ['theme:presets']);
+  assert.deepEqual(manifest.permissions, ['theme:presets', 'db:plugin-schema', 'ui:system-panel']);
   for (const perm of manifest.permissions) {
     assert.ok(GUELTIGE_PERMISSIONS_V2.has(perm), `Unbekannte SDK-v2-Permission: ${perm}`);
   }
@@ -183,6 +183,15 @@ test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core 
   assert.deepEqual(manifest.navigation, {
     surface: 'headless',
     scopes: ['global'],
+    settingsPanels: [
+      {
+        id: 'theme-catalog',
+        target: 'system',
+        group: 'Erscheinungsbild',
+        label: 'Theme-Katalog',
+        routeSegment: 'theme-catalog',
+      },
+    ],
   });
 
   for (const altFeld of ['autor', 'status', 'standardAktiviert', 'hideHubTile', 'dbPrefix', 'settingsAnker']) {
@@ -320,13 +329,17 @@ test('Alle Theme-Dateien in themes/*.json erfüllen Theme Engine 2.0 (38 Tokens,
   assert.ok(dateiPresets.some((p) => p.colorScheme === 'dark'), 'Mindestens ein Dark-Theme erforderlich');
 });
 
-test('dist/client.js ist ein schlankes Headless-ESM-Bundle gegen @sidelineos/plugin-sdk v2.0', async () => {
-  const bundleCode = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'), 'utf8');
+test('dist/client.js und dist/server.js sind saubere SDK-v2.0-ESM-Bundles', async () => {
+  const clientCode = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'), 'utf8');
+  assert.match(clientCode, /from\s+["']@sidelineos\/plugin-sdk["']/);
+  assert.match(clientCode, /definierePlugin/);
+  assert.doesNotMatch(clientCode, /dangerouslySetInnerHTML/);
+  assert.match(clientCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
 
-  assert.match(bundleCode, /from\s+["']@sidelineos\/plugin-sdk["']/);
-  assert.match(bundleCode, /definierePlugin/);
-  assert.doesNotMatch(bundleCode, /dangerouslySetInnerHTML/);
-  assert.match(bundleCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
+  const serverCode = await fs.readFile(path.join(ROOT_DIR, 'dist/server.js'), 'utf8');
+  assert.match(serverCode, /theme_catalog_sources/);
+  assert.match(serverCode, /cached_catalog_themes/);
+  assert.match(serverCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
 });
 
 test('src/sdk.d.ts bildet SDK v2.0 inkl. Theme Engine 2.0 vollständig ab', async () => {
@@ -341,14 +354,18 @@ test('src/sdk.d.ts bildet SDK v2.0 inkl. Theme Engine 2.0 vollständig ab', asyn
   assert.match(sdkTypes, /export function definierePlugin/);
 });
 
-test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json und dist/client.js', async () => {
+test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json, dist/* und migrations/*', async () => {
   const { erzeugeTarGzBuffer } = await import(path.join(ROOT_DIR, 'scripts/pack.mjs'));
   const manifestBuf = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'));
   const clientBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'));
+  const serverBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/server.js'));
+  const migrationBuf = await fs.readFile(path.join(ROOT_DIR, 'migrations/001_themepack_schema.sql'));
 
   const gz = erzeugeTarGzBuffer({
     'plugin.json': manifestBuf,
     'dist/client.js': clientBuf,
+    'dist/server.js': serverBuf,
+    'migrations/001_themepack_schema.sql': migrationBuf,
   });
 
   const sha = crypto.createHash('sha256').update(gz).digest('hex');
@@ -376,7 +393,12 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json und dist/c
     offset += Math.ceil(size / 512) * 512;
   }
 
-  assert.deepEqual(eintraege, ['dist/client.js', 'plugin.json']);
+  assert.deepEqual(eintraege, [
+    'dist/client.js',
+    'dist/server.js',
+    'migrations/001_themepack_schema.sql',
+    'plugin.json',
+  ]);
 });
 
 test('Release-Workflow veröffentlicht SDK-v2.0-Artefakte (themepack.tar.gz + plugin.json)', async () => {

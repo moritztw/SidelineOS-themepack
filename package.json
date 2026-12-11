@@ -1,8 +1,8 @@
 {
   "name": "sidelineos-themepack",
   "private": true,
-  "version": "0.3.0",
-  "description": "Kuratierte Theme-Engine-2.0-Presets (Light, Glass, Editorial & Blueprint) für SidelineOS-Core.",
+  "version": "0.4.0",
+  "description": "Kuratierte Theme-Engine-2.0-Presets (Offline-Grundstamm) und dynamischer HTTPS-Theme-Katalog für SidelineOS-Core.",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "sync:themes": "node scripts/sync-themes.mjs",
+    "validate:catalog": "node catalog-repo/scripts/validate-catalog.mjs",
     "build": "node scripts/build.mjs",
     "pack:plugin": "npm run build && node scripts/pack.mjs",
     "preview": "vite preview",

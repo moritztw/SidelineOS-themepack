@@ -22,22 +22,40 @@ async function runBuild() {
   await fs.rm(DIST_DIR, { recursive: true, force: true });
   await fs.mkdir(DIST_DIR, { recursive: true });
 
-  await build({
-    entryPoints: [path.join(ROOT_DIR, 'src/client.tsx')],
-    outfile: path.join(DIST_DIR, 'client.js'),
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: ['es2022'],
-    jsx: 'automatic',
-    sourcemap: false,
-    minify: false,
-    external: CORE_IMPORTMAP_EXTERNALS,
-  });
+  await Promise.all([
+    build({
+      entryPoints: [path.join(ROOT_DIR, 'src/client.tsx')],
+      outfile: path.join(DIST_DIR, 'client.js'),
+      bundle: true,
+      format: 'esm',
+      platform: 'browser',
+      target: ['es2022'],
+      jsx: 'automatic',
+      sourcemap: false,
+      minify: false,
+      external: CORE_IMPORTMAP_EXTERNALS,
+    }),
+    build({
+      entryPoints: [path.join(ROOT_DIR, 'src/server.ts')],
+      outfile: path.join(DIST_DIR, 'server.js'),
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      target: ['node22'],
+      sourcemap: false,
+      minify: false,
+      external: ['@sidelineos/plugin-sdk', 'pg'],
+      loader: { '.sql': 'text' },
+    }),
+  ]);
 
-  const stat = await fs.stat(path.join(DIST_DIR, 'client.js'));
+  const [clientStat, serverStat] = await Promise.all([
+    fs.stat(path.join(DIST_DIR, 'client.js')),
+    fs.stat(path.join(DIST_DIR, 'server.js')),
+  ]);
+
   console.log(
-    `Build abgeschlossen: ${presets.length} Themes in plugin.json · dist/client.js (${stat.size} Bytes)`
+    `Build abgeschlossen: ${presets.length} Themes in plugin.json · dist/client.js (${clientStat.size} Bytes) · dist/server.js (${serverStat.size} Bytes)`
   );
 }
 

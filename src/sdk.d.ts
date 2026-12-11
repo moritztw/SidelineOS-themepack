@@ -631,7 +631,7 @@ declare module '@sidelineos/plugin-sdk' {
   export interface PluginBackendAnfrage {
     method: string;
     path: string;
-    scope: 'team' | 'club' | 'system';
+    scope: 'user' | 'team' | 'club' | 'system';
     params: Record<string, string>;
     query: Record<string, unknown>;
     body: unknown;
@@ -673,13 +673,19 @@ declare module '@sidelineos/plugin-sdk' {
 
   export interface SidelineBackendPlugin {
     manifest: PluginManifest;
-    migrations?: PluginSqlMigration[];
+    migrations?: readonly PluginSqlMigration[];
     storageProvider?: StorageProviderAdapter;
     notificationChannels?: PluginNotificationChannelDef[];
     deliverNotification?: (
       event: NotificationDispatchEvent,
       ctx: { pluginId: PluginId; manifest: PluginManifest; channelId: string; db: PluginDbScope }
     ) => Promise<{ delivered: number; error?: string }>;
+    /** Optionaler `theme:presets`-Adapter für dynamisch synchronisierte Theme-Presets. */
+    listThemePresets?: (ctx: {
+      pluginId: PluginId;
+      manifest: PluginManifest;
+      db: PluginDbScope;
+    }) => Promise<readonly PluginThemePreset[]>;
     handleRequest?: (
       req: PluginBackendAnfrage,
       ctx: PluginBackendKontext

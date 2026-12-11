@@ -1,20 +1,31 @@
 {
   "id": "themepack",
   "name": "ThemePack",
-  "kurzbeschreibung": "Kuratierte Theme-Engine-2.0-Presets (Light, Glass, Editorial & Blueprint) für SidelineOS-Core.",
-  "version": "0.3.0",
+  "kurzbeschreibung": "Kuratierte Theme-Engine-2.0-Presets (Offline-Grundstamm) und dynamischer HTTPS-Theme-Katalog mit Sysadmin-Verwaltung.",
+  "version": "0.4.0",
   "sdkVersion": "2.0",
   "minCoreVersion": "0.2.0",
   "author": "moritztw",
   "repositoryUrl": "https://github.com/moritztw/SidelineOS-themepack",
   "icon": "layers",
   "permissions": [
-    "theme:presets"
+    "theme:presets",
+    "db:plugin-schema",
+    "ui:system-panel"
   ],
   "navigation": {
     "surface": "headless",
     "scopes": [
       "global"
+    ],
+    "settingsPanels": [
+      {
+        "id": "theme-catalog",
+        "target": "system",
+        "group": "Erscheinungsbild",
+        "label": "Theme-Katalog",
+        "routeSegment": "theme-catalog"
+      }
     ]
   },
   "themes": [

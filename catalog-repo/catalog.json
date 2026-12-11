@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T13:06:59.636Z",
+  "themes": [
+    {
+      "id": "nordic-frost",
+      "name": "Nordic Frost (Hell)",
+      "beschreibung": "Kühles skandinavisches Eisblau mit transluzenten Glas-Karten, dezentem Radial-Glow und klarer Geometrie.",
+      "colorScheme": "light",
+      "version": "1.0.0",
+      "minThemeEngineVersion": 2,
+      "themePath": "themes/nordic-frost.json",
+      "sha256": "e2be038bbd067f412d32646b074df3ede071d6f73ea65251c9d7ec5e8baffebd"
+    },
+    {
+      "id": "sunset-clay",
+      "name": "Sunset Clay (Hell)",
+      "beschreibung": "Warme Terrakotta- und Pergament-Oberfläche mit Lora-Serifen, weichen Buttons und dezenter Lichtstimmung.",
+      "colorScheme": "light",
+      "version": "1.0.0",
+      "minThemeEngineVersion": 2,
+      "themePath": "themes/sunset-clay.json",
+      "sha256": "34467b9dcb24369782811606b8efdeb05c8bf607f5552c0079ac269473068045"
+    },
+    {
+      "id": "forest-turf",
+      "name": "Forest Turf (Dunkel)",
+      "beschreibung": "Tiefgrünes Flutlicht- und Rasen-Theme mit Smaragd-Akzenten und feinem Punktraster für Taktik-Sessions am Abend.",
+      "colorScheme": "dark",
+      "version": "1.0.0",
+      "minThemeEngineVersion": 2,
+      "themePath": "themes/forest-turf.json",
+      "sha256": "01fd93e4728e4273c39378ce643617049505cee26b0de3f9f8ab2ffe49b5690d"
+    }
+  ]
+}
