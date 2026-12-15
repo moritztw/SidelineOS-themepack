@@ -260,44 +260,46 @@ export function SystemThemeCatalogPanel({
   const anzahlExtern = themes.filter((t) => t.origin === 'catalog').length;
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-xl border border-sl-border bg-sl-surface p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
+    <div className="sideline-themepack-root">
+      <section className="mx-auto max-w-6xl space-y-6">
+      {/* Kopfzeile & Katalog-Quellen */}
+      <div className="sl-card space-y-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Palette className="h-4 w-4 text-sl-accent" aria-hidden="true" />
-              <h1 className="text-base font-semibold text-sl-heading">
+              <Palette className="h-5 w-5 text-sl-accent shrink-0" aria-hidden="true" />
+              <h1 className="font-display text-xl font-bold tracking-tight text-sl-heading">
                 {en ? 'Theme Catalog & Sync' : 'Theme-Katalog & Synchronisation'}
               </h1>
             </div>
-            <p className="text-xs text-sl-muted">
+            <p className="max-w-3xl text-sm leading-relaxed text-sl-muted">
               {en
                 ? 'Manage external HTTPS theme catalogs with ETag/SHA-256 verification and WCAG checks. Active theme selection always remains with each individual user.'
                 : 'Verwalte externe HTTPS-Theme-Kataloge inkl. ETag/304, SHA-256-Prüfung und WCAG-Kontrastcheck. Die aktive Theme-Auswahl bleibt immer beim einzelnen Nutzer.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               disabled={beschaeftigt}
               onClick={() => setFormularOffen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sl-border bg-sl-canvas px-3 py-2 text-xs font-medium text-sl-primary hover:border-sl-border-strong disabled:opacity-50"
+              className="sl-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium whitespace-nowrap disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              {en ? 'Add HTTPS Catalog' : 'HTTPS-Katalog hinzufügen'}
+              <span>{en ? 'Add HTTPS Catalog' : 'HTTPS-Katalog hinzufügen'}</span>
             </button>
             <button
               type="button"
               disabled={beschaeftigt}
               onClick={() => void handleAlleSynchronisieren()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sl-accent px-3.5 py-2 text-xs font-semibold text-sl-accent-contrast hover:bg-sl-accent-hover disabled:opacity-50"
+              className="sl-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold whitespace-nowrap disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${beschaeftigt ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              {en ? 'Sync all sources' : 'Alle Quellen synchronisieren'}
+              <span>{en ? 'Sync all sources' : 'Alle Quellen synchronisieren'}</span>
             </button>
           </div>
         </div>
@@ -305,7 +307,7 @@ export function SystemThemeCatalogPanel({
         {meldung && (
           <div
             role="status"
-            className={`flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+            className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-xs ${
               meldung.typ === 'ok'
                 ? 'border-sl-success/40 bg-sl-canvas text-sl-success-text'
                 : 'border-sl-danger/40 bg-sl-canvas text-sl-danger-text'
@@ -323,9 +325,9 @@ export function SystemThemeCatalogPanel({
         {formularOffen && (
           <form
             onSubmit={(e) => void handleQuelleErstellen(e)}
-            className="grid grid-cols-1 gap-3 rounded-lg border border-sl-border bg-sl-canvas p-4 sm:grid-cols-12"
+            className="grid grid-cols-1 gap-4 rounded-lg border border-sl-border bg-sl-canvas p-4 sm:grid-cols-12"
           >
-            <label className="space-y-1 text-xs text-sl-muted sm:col-span-4">
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-sl-muted sm:col-span-4">
               <span>{en ? 'Catalog Name' : 'Katalog-Name'}</span>
               <input
                 type="text"
@@ -333,10 +335,10 @@ export function SystemThemeCatalogPanel({
                 value={neuesLabel}
                 onChange={(e) => setNeuesLabel(e.target.value)}
                 placeholder={en ? 'e.g. Club Custom Themes' : 'z. B. Vereins-Themes'}
-                className="w-full rounded-lg border border-sl-border bg-sl-surface px-3 py-1.5 text-xs text-sl-heading focus:border-sl-accent focus:outline-none"
+                className="sl-input w-full px-3 py-2 text-xs"
               />
             </label>
-            <label className="space-y-1 text-xs text-sl-muted sm:col-span-6">
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-sl-muted sm:col-span-6">
               <span>{en ? 'Catalog URL (HTTPS only)' : 'Katalog-URL (nur HTTPS)'}</span>
               <input
                 type="url"
@@ -344,10 +346,10 @@ export function SystemThemeCatalogPanel({
                 value={neueUrl}
                 onChange={(e) => setNeueUrl(e.target.value)}
                 placeholder="https://raw.githubusercontent.com/.../catalog.json"
-                className="w-full rounded-lg border border-sl-border bg-sl-surface px-3 py-1.5 font-mono text-xs text-sl-heading focus:border-sl-accent focus:outline-none"
+                className="sl-input w-full px-3 py-2 font-mono text-xs"
               />
             </label>
-            <label className="space-y-1 text-xs text-sl-muted sm:col-span-2">
+            <label className="flex flex-col gap-1.5 text-xs font-medium text-sl-muted sm:col-span-2">
               <span>TTL (Min.)</span>
               <input
                 type="number"
@@ -355,21 +357,21 @@ export function SystemThemeCatalogPanel({
                 max={1440}
                 value={neuesTtl}
                 onChange={(e) => setNeuesTtl(e.target.value)}
-                className="w-full rounded-lg border border-sl-border bg-sl-surface px-3 py-1.5 font-mono text-xs text-sl-heading focus:border-sl-accent focus:outline-none"
+                className="sl-input w-full px-3 py-2 font-mono text-xs"
               />
             </label>
             <div className="flex items-center justify-end gap-2 sm:col-span-12">
               <button
                 type="button"
                 onClick={() => setFormularOffen(false)}
-                className="rounded-lg border border-sl-border bg-sl-surface px-3 py-1.5 text-xs text-sl-primary hover:border-sl-border-strong"
+                className="sl-btn-secondary px-3.5 py-1.5 text-xs"
               >
                 {en ? 'Cancel' : 'Abbrechen'}
               </button>
               <button
                 type="submit"
                 disabled={beschaeftigt}
-                className="rounded-lg bg-sl-accent px-3.5 py-1.5 text-xs font-semibold text-sl-accent-contrast hover:bg-sl-accent-hover disabled:opacity-50"
+                className="sl-btn-primary px-4 py-1.5 text-xs disabled:opacity-50"
               >
                 {en ? 'Save source' : 'Quelle speichern'}
               </button>
@@ -377,7 +379,7 @@ export function SystemThemeCatalogPanel({
           </form>
         )}
 
-        <div className="divide-y divide-sl-border rounded-lg border border-sl-border bg-sl-canvas">
+        <div className="divide-y divide-sl-border overflow-hidden rounded-lg border border-sl-border bg-sl-canvas">
           {laedt ? (
             <div className="p-4 text-xs text-sl-muted">
               {en ? 'Loading catalog sources…' : 'Katalog-Quellen werden geladen…'}
@@ -390,13 +392,13 @@ export function SystemThemeCatalogPanel({
             quellen.map((quelle) => (
               <div
                 key={quelle.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                className="flex flex-wrap items-center justify-between gap-4 p-4"
               >
-                <div className="min-w-0 flex-1 space-y-1">
+                <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Globe className="h-3.5 w-3.5 text-sl-muted shrink-0" aria-hidden="true" />
-                    <span className="text-sm font-medium text-sl-heading">{quelle.label}</span>
-                    <span className="rounded border border-sl-border bg-sl-surface px-1.5 py-0.5 font-mono text-[10px] text-sl-muted">
+                    <Globe className="h-4 w-4 text-sl-muted shrink-0" aria-hidden="true" />
+                    <span className="text-sm font-semibold text-sl-heading">{quelle.label}</span>
+                    <span className="rounded border border-sl-border bg-sl-surface px-2 py-0.5 font-mono text-[10px] text-sl-muted">
                       {quelle.kind === 'official'
                         ? en
                           ? 'Official'
@@ -406,17 +408,17 @@ export function SystemThemeCatalogPanel({
                           : 'Eigene Quelle'}
                     </span>
                     <span
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                      className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
                         quelle.enabled
-                          ? 'border-sl-success/40 text-sl-success-text'
-                          : 'border-sl-border text-sl-subtle'
+                          ? 'border-sl-success/40 bg-sl-surface text-sl-success-text'
+                          : 'border-sl-border bg-sl-surface text-sl-subtle'
                       }`}
                     >
                       {quelle.enabled ? (en ? 'Active' : 'Aktiv') : en ? 'Paused' : 'Pausiert'}
                     </span>
                   </div>
-                  <div className="truncate font-mono text-[11px] text-sl-subtle">{quelle.url}</div>
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-sl-muted">
+                  <div className="truncate font-mono text-xs text-sl-subtle">{quelle.url}</div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-sl-muted">
                     <span>
                       {en ? 'Last sync:' : 'Letzter Sync:'}{' '}
                       {formatDatum(quelle.lastFetchedAt, locale)}
@@ -426,31 +428,31 @@ export function SystemThemeCatalogPanel({
                       {en ? 'themes cached' : 'Themes im Cache'}
                     </span>
                     {quelle.etag && (
-                      <span className="font-mono text-[10px] text-sl-subtle">
+                      <span className="font-mono text-[11px] text-sl-subtle">
                         ETag: {quelle.etag.slice(0, 18)}
                       </span>
                     )}
                   </div>
                   {quelle.lastError && (
-                    <p className="text-[11px] text-sl-danger-text">{quelle.lastError}</p>
+                    <p className="text-xs text-sl-danger-text">{quelle.lastError}</p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     disabled={beschaeftigt}
                     onClick={() => void handleQuelleSynchronisieren(quelle.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-sl-border bg-sl-surface px-2.5 py-1.5 text-xs font-medium text-sl-primary hover:border-sl-border-strong disabled:opacity-50"
+                    className="sl-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Sync
+                    <span>Sync</span>
                   </button>
                   <button
                     type="button"
                     disabled={beschaeftigt}
                     onClick={() => void handleQuelleUmschalten(quelle)}
-                    className="rounded-lg border border-sl-border bg-sl-surface px-2.5 py-1.5 text-xs font-medium text-sl-primary hover:border-sl-border-strong disabled:opacity-50"
+                    className="sl-btn-secondary px-3 py-1.5 text-xs font-medium disabled:opacity-50"
                   >
                     {quelle.enabled
                       ? en
@@ -467,14 +469,14 @@ export function SystemThemeCatalogPanel({
                           type="button"
                           disabled={beschaeftigt}
                           onClick={() => void handleQuelleLoeschen(quelle.id)}
-                          className="rounded-lg bg-sl-danger px-2.5 py-1.5 text-xs font-semibold text-white"
+                          className="rounded-md bg-sl-danger px-3 py-1.5 text-xs font-semibold text-white"
                         >
                           {en ? 'Confirm' : 'Bestätigen'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setLoeschBestaetigungId(null)}
-                          className="rounded-lg border border-sl-border bg-sl-surface px-2.5 py-1.5 text-xs text-sl-primary"
+                          className="sl-btn-secondary px-3 py-1.5 text-xs"
                         >
                           {en ? 'Cancel' : 'Abbrechen'}
                         </button>
@@ -484,10 +486,10 @@ export function SystemThemeCatalogPanel({
                         type="button"
                         disabled={beschaeftigt}
                         onClick={() => setLoeschBestaetigungId(quelle.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-sl-border bg-sl-surface px-2.5 py-1.5 text-xs font-medium text-sl-danger-text hover:border-sl-danger disabled:opacity-50"
+                        className="sl-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sl-danger-text disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {en ? 'Remove' : 'Entfernen'}
+                        <span>{en ? 'Remove' : 'Entfernen'}</span>
                       </button>
                     ))}
                 </div>
@@ -498,10 +500,10 @@ export function SystemThemeCatalogPanel({
       </div>
 
       {/* Übersicht aller verfügbaren Themes (Core-Grundstamm + synchronisierte Kataloge) */}
-      <div className="rounded-xl border border-sl-border bg-sl-surface p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sl-border pb-3">
-          <div>
-            <h2 className="text-sm font-semibold text-sl-heading">
+      <div className="sl-card space-y-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-sl-border pb-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-base font-semibold text-sl-heading">
               {en
                 ? `Available Themes (${gefilterteThemes.length})`
                 : `Verfügbare Themes (${gefilterteThemes.length})`}
@@ -513,16 +515,16 @@ export function SystemThemeCatalogPanel({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-sl-border bg-sl-canvas p-0.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex rounded-lg border border-sl-border bg-sl-canvas p-1 text-xs">
               {(['all', 'light', 'dark'] as const).map((modus) => (
                 <button
                   key={modus}
                   type="button"
                   onClick={() => setSchemaFilter(modus)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                  className={`rounded-md px-3 py-1 font-medium transition-colors ${
                     schemaFilter === modus
-                      ? 'bg-sl-surface text-sl-heading'
+                      ? 'bg-sl-surface text-sl-heading shadow-xs'
                       : 'text-sl-muted hover:text-sl-primary'
                   }`}
                 >
@@ -541,9 +543,9 @@ export function SystemThemeCatalogPanel({
               ))}
             </div>
 
-            <div className="relative w-56">
+            <div className="relative w-60">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sl-muted"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sl-muted"
                 aria-hidden="true"
               />
               <input
@@ -551,7 +553,7 @@ export function SystemThemeCatalogPanel({
                 value={suchbegriff}
                 onChange={(e) => setSuchbegriff(e.target.value)}
                 placeholder={en ? 'Filter themes…' : 'Themes filtern…'}
-                className="w-full rounded-lg border border-sl-border bg-sl-canvas py-1.5 pl-8 pr-3 text-xs text-sl-primary focus:border-sl-accent focus:outline-none"
+                className="sl-input w-full py-1.5 pl-9 pr-3 text-xs"
               />
             </div>
           </div>
@@ -564,22 +566,29 @@ export function SystemThemeCatalogPanel({
             const topbar = p.tokens['--sl-bg-topbar'] ?? '#0F1318';
             const surface = p.tokens['--sl-bg-surface'] ?? '#13171D';
             const border = p.tokens['--sl-border'] ?? '#232933';
+            const borderStrong = p.tokens['--sl-border-strong'] ?? border;
             const heading = p.tokens['--sl-text-heading'] ?? '#FFFFFF';
             const muted = p.tokens['--sl-text-muted'] ?? '#8B949E';
             const accent = p.tokens['--sl-accent'] ?? '#F59E0B';
             const accentContrast = p.tokens['--sl-accent-contrast'] ?? '#0B0E11';
+            const borderWidth = p.tokens['--sl-border-width'] ?? '1px';
+            const radiusMd = p.tokens['--sl-radius-md'] ?? '8px';
+            const radiusSm = p.tokens['--sl-radius-sm'] ?? '4px';
+            const cardStyle = p.style?.cardStyle ?? 'bordered';
 
             return (
               <article
                 key={`${item.sourceId}:${item.id}`}
-                className={`flex flex-col justify-between gap-3 rounded-lg border border-sl-border bg-sl-canvas p-4 ${
+                className={`flex flex-col justify-between gap-4 rounded-lg border border-sl-border bg-sl-canvas p-4 ${
                   item.enabled ? '' : 'opacity-60'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-sl-heading">{p.name}</h3>
-                    <span className="rounded border border-sl-border bg-sl-surface px-1.5 py-0.5 font-mono text-[10px] text-sl-muted shrink-0">
+                    <h3 className="font-display text-sm font-semibold text-sl-heading">
+                      {p.name}
+                    </h3>
+                    <span className="rounded border border-sl-border bg-sl-surface px-2 py-0.5 font-mono text-[10px] text-sl-muted shrink-0">
                       {p.colorScheme === 'light' ? (en ? 'Light' : 'Hell') : en ? 'Dark' : 'Dunkel'}
                     </span>
                   </div>
@@ -588,42 +597,59 @@ export function SystemThemeCatalogPanel({
                   )}
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   <div
-                    className="overflow-hidden rounded-md border"
-                    style={{ backgroundColor: canvas, borderColor: border }}
+                    className="overflow-hidden"
+                    style={{
+                      backgroundColor: canvas,
+                      border: `${borderWidth} solid ${border}`,
+                      borderRadius: radiusMd,
+                      boxShadow:
+                        cardStyle === 'brutalist' ? `3px 3px 0 0 ${borderStrong}` : undefined,
+                    }}
                   >
                     <div
-                      className="flex items-center justify-between border-b px-2.5 py-1.5"
-                      style={{ backgroundColor: topbar, borderColor: border }}
+                      className="flex items-center justify-between px-3 py-2"
+                      style={{
+                        backgroundColor: topbar,
+                        borderBottom: `${borderWidth} solid ${border}`,
+                      }}
                     >
                       <span className="text-[11px] font-semibold" style={{ color: heading }}>
                         SidelineOS
                       </span>
                       <span
-                        className="rounded px-1.5 py-0.5 text-[9px] font-semibold"
-                        style={{ backgroundColor: accent, color: accentContrast }}
+                        className="px-2 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: accent,
+                          color: accentContrast,
+                          borderRadius: radiusSm,
+                        }}
                       >
-                        {p.style?.cardStyle ?? 'bordered'}
+                        {cardStyle}
                       </span>
                     </div>
-                    <div className="p-2">
+                    <div className="p-2.5">
                       <div
-                        className="rounded border px-2 py-1.5"
-                        style={{ backgroundColor: surface, borderColor: border }}
+                        className="space-y-0.5 px-2.5 py-2"
+                        style={{
+                          backgroundColor: surface,
+                          border: `${borderWidth} solid ${border}`,
+                          borderRadius: radiusSm,
+                        }}
                       >
-                        <div className="text-[11px] font-medium" style={{ color: heading }}>
+                        <div className="truncate text-[11px] font-semibold" style={{ color: heading }}>
                           {item.id}
                         </div>
-                        <div className="text-[10px]" style={{ color: muted }}>
+                        <div className="truncate text-[10px]" style={{ color: muted }}>
                           v{item.version} · {p.typography?.display ?? 'plus-jakarta-sans'}
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="inline-flex items-center gap-1 truncate text-sl-subtle">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-sl-subtle">
                       <ShieldCheck className="h-3.5 w-3.5 text-sl-success-text shrink-0" />
                       <span className="truncate">
                         {item.origin === 'bundled'
@@ -638,7 +664,7 @@ export function SystemThemeCatalogPanel({
                         type="button"
                         disabled={beschaeftigt}
                         onClick={() => void handleThemeUmschalten(item)}
-                        className="rounded border border-sl-border bg-sl-surface px-2 py-0.5 text-[10px] font-medium text-sl-primary hover:border-sl-border-strong disabled:opacity-50 shrink-0"
+                        className="rounded-md border border-sl-border bg-sl-surface px-2.5 py-1 text-[11px] font-medium text-sl-primary transition-colors hover:border-sl-border-strong disabled:opacity-50 shrink-0"
                       >
                         {item.enabled
                           ? en
@@ -656,7 +682,8 @@ export function SystemThemeCatalogPanel({
           })}
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
 

@@ -1,3 +1,5 @@
+import { compile } from '@tailwindcss/node';
+import { Scanner } from '@tailwindcss/oxide';
 import { build } from 'esbuild';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +17,37 @@ const CORE_IMPORTMAP_EXTERNALS = [
   'lucide-react',
   '@sidelineos/plugin-sdk',
 ];
+
+/**
+ * Erzeugt ein strikt auf `.sideline-themepack-root` gekapseltes `dist/client.css`,
+ * das SidelineOS-Core automatisch über `pluginLoader.ts` nachlädt, ohne Core-Styles zu überschreiben.
+ */
+async function buildClientCss() {
+  const stylesPath = path.join(ROOT_DIR, 'src/styles.css');
+  const cssSource = await fs.readFile(stylesPath, 'utf8');
+  const scanner = new Scanner({
+    sources: [
+      { base: path.join(ROOT_DIR, 'src'), pattern: 'client.tsx', negated: false },
+      { base: path.join(ROOT_DIR, 'src/client'), pattern: '**/*.{ts,tsx}', negated: false },
+    ],
+  });
+  const candidates = scanner.scan();
+  const compiler = await compile(cssSource, {
+    base: ROOT_DIR,
+    onDependency() {},
+  });
+
+  let output = compiler.build(candidates);
+  output = output
+    .replaceAll(':root, :host {', '.sideline-themepack-root {')
+    .replaceAll(
+      '*, ::before, ::after, ::backdrop {',
+      '.sideline-themepack-root *, .sideline-themepack-root ::before, .sideline-themepack-root ::after, .sideline-themepack-root ::backdrop {'
+    );
+
+  await fs.writeFile(path.join(DIST_DIR, 'client.css'), output, 'utf8');
+  return Buffer.byteLength(output, 'utf8');
+}
 
 async function runBuild() {
   const presets = await synchronisierePluginManifest(ROOT_DIR);
@@ -49,13 +82,14 @@ async function runBuild() {
     }),
   ]);
 
-  const [clientStat, serverStat] = await Promise.all([
+  const [cssBytes, clientStat, serverStat] = await Promise.all([
+    buildClientCss(),
     fs.stat(path.join(DIST_DIR, 'client.js')),
     fs.stat(path.join(DIST_DIR, 'server.js')),
   ]);
 
   console.log(
-    `Build abgeschlossen: ${presets.length} Themes in plugin.json · dist/client.js (${clientStat.size} Bytes) · dist/server.js (${serverStat.size} Bytes)`
+    `Build abgeschlossen: ${presets.length} Themes in plugin.json · dist/client.js (${clientStat.size} Bytes) · dist/client.css (${cssBytes} Bytes) · dist/server.js (${serverStat.size} Bytes)`
   );
 }
 

@@ -41,9 +41,11 @@ class ThemePackFehlerGrenze extends Component<
 
 function ThemePackSettingsPanel(props: PluginSettingsPanelProps) {
   return (
-    <ThemePackFehlerGrenze>
-      <SystemThemeCatalogPanel {...props} />
-    </ThemePackFehlerGrenze>
+    <div className="sideline-themepack-root">
+      <ThemePackFehlerGrenze>
+        <SystemThemeCatalogPanel {...props} />
+      </ThemePackFehlerGrenze>
+    </div>
   );
 }
 

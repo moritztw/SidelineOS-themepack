@@ -72,10 +72,12 @@ async function packPlugin() {
   const distDir = path.join(ROOT_DIR, 'dist');
   const migrationsDir = path.join(ROOT_DIR, 'migrations');
   const clientJsPath = path.join(distDir, 'client.js');
+  const clientCssPath = path.join(distDir, 'client.css');
   const serverJsPath = path.join(distDir, 'server.js');
 
   await fs.access(manifestPath);
   await fs.access(clientJsPath);
+  await fs.access(clientCssPath);
   await fs.access(serverJsPath);
 
   const manifestBuf = await fs.readFile(manifestPath);

@@ -359,12 +359,16 @@ test('Alle Theme-Dateien in themes/*.json erfüllen Theme Engine 2.0 (38 Tokens,
   assert.ok(dateiPresets.some((p) => p.colorScheme === 'dark'), 'Mindestens ein Dark-Theme erforderlich');
 });
 
-test('dist/client.js und dist/server.js sind saubere SDK-v3.0-ESM-Bundles', async () => {
+test('dist/client.js, dist/client.css und dist/server.js sind saubere SDK-v3.0-Bundles', async () => {
   const clientCode = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'), 'utf8');
   assert.match(clientCode, /from\s+["']@sidelineos\/plugin-sdk["']/);
   assert.match(clientCode, /definierePlugin/);
   assert.doesNotMatch(clientCode, /dangerouslySetInnerHTML/);
   assert.match(clientCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
+
+  const clientCss = await fs.readFile(path.join(ROOT_DIR, 'dist/client.css'), 'utf8');
+  assert.match(clientCss, /\.sideline-themepack-root/);
+  assert.doesNotMatch(clientCss, /:root,\s*:host\s*\{/);
 
   const serverCode = await fs.readFile(path.join(ROOT_DIR, 'dist/server.js'), 'utf8');
   assert.match(serverCode, /theme_catalog_sources/);
@@ -391,12 +395,14 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json, dist/* un
   const { erzeugeTarGzBuffer } = await import(path.join(ROOT_DIR, 'scripts/pack.mjs'));
   const manifestBuf = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'));
   const clientBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'));
+  const clientCssBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/client.css'));
   const serverBuf = await fs.readFile(path.join(ROOT_DIR, 'dist/server.js'));
   const migrationBuf = await fs.readFile(path.join(ROOT_DIR, 'migrations/001_themepack_schema.sql'));
 
   const gz = erzeugeTarGzBuffer({
     'plugin.json': manifestBuf,
     'dist/client.js': clientBuf,
+    'dist/client.css': clientCssBuf,
     'dist/server.js': serverBuf,
     'migrations/001_themepack_schema.sql': migrationBuf,
   });
@@ -427,6 +433,7 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json, dist/* un
   }
 
   assert.deepEqual(eintraege, [
+    'dist/client.css',
     'dist/client.js',
     'dist/server.js',
     'migrations/001_themepack_schema.sql',
