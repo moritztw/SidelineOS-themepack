@@ -8,27 +8,46 @@ import { ladeThemeDateien } from '../scripts/sync-themes.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 
-const GUELTIGE_PERMISSIONS_V2 = new Set([
+const GUELTIGE_PERMISSIONS_V3 = new Set([
   'db:plugin-schema',
-  'storage:team-rw',
-  'storage:club-rw',
+  'storage:user-rw',
+  'storage:space-rw',
   'notifications:send',
   'notifications:channel',
   'share:public-links',
+  'grants:manage',
+  'metrics:emit',
   'theme:presets',
+  'ui:home-widget',
+  'ui:profile-tab',
+  'ui:entity-slot',
   'ui:account-panel',
-  'ui:club-panel',
+  'ui:space-panel',
   'ui:system-panel',
   'storage:provider',
+  'storage:driver',
   'core:org-manage',
   'core:users-manage',
   'core:plugins-manage',
   'core:storage-quota-manage',
   'core:storage-nodes-manage',
+  'core:analytics-read',
+  'core:space-lock',
+  'public:routes',
   'dev:git-install',
 ]);
 
-const GUELTIGE_ICONS_V2 = new Set([
+const GUELTIGE_CATALOG_CATEGORIES_V3 = new Set([
+  'core',
+  'dev',
+  'tactics',
+  'creation',
+  'organisation',
+  'community',
+  'data',
+]);
+
+const GUELTIGE_ICONS_V3 = new Set([
   'film',
   'book-open',
   'clipboard-check',
@@ -40,6 +59,14 @@ const GUELTIGE_ICONS_V2 = new Set([
   'store',
   'git-branch',
   'shield',
+  'calendar',
+  'bar-chart-3',
+  'activity',
+  'share-2',
+  'clock',
+  'file-text',
+  'globe',
+  'palette',
 ]);
 
 const ALLE_ERFORDERLICHEN_TOKENS_V2 = [
@@ -161,23 +188,25 @@ function pruefeOpacityBereich(wert, min, max, label) {
   assert.ok(Number.isFinite(num) && num >= min && num <= max, `${label}: ${wert} außerhalb [${min}, ${max}]`);
 }
 
-test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core v0.2.0+', async () => {
+test('plugin.json erfüllt alle SDK-v3.0-Validierungsregeln von SidelineOS-Core v0.3.0+', async () => {
   const raw = await fs.readFile(path.join(ROOT_DIR, 'plugin.json'), 'utf8');
   const manifest = JSON.parse(raw);
 
   assert.equal(manifest.id, 'themepack');
   assert.match(manifest.id, /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/);
   assert.ok(manifest.name.trim().length > 0);
-  assert.equal(manifest.version, '0.4.0');
-  assert.equal(manifest.sdkVersion, '2.0');
-  assert.equal(manifest.minCoreVersion, '0.2.0');
+  assert.equal(manifest.version, '0.5.0');
+  assert.equal(manifest.sdkVersion, '3.0');
+  assert.equal(manifest.minCoreVersion, '0.3.0');
+  assert.equal(manifest.catalogCategory, 'core');
+  assert.ok(GUELTIGE_CATALOG_CATEGORIES_V3.has(manifest.catalogCategory));
   assert.equal(manifest.author, 'moritztw');
   assert.equal(manifest.repositoryUrl, 'https://github.com/moritztw/SidelineOS-themepack');
-  assert.ok(GUELTIGE_ICONS_V2.has(manifest.icon));
+  assert.ok(GUELTIGE_ICONS_V3.has(manifest.icon));
 
   assert.deepEqual(manifest.permissions, ['theme:presets', 'db:plugin-schema', 'ui:system-panel']);
   for (const perm of manifest.permissions) {
-    assert.ok(GUELTIGE_PERMISSIONS_V2.has(perm), `Unbekannte SDK-v2-Permission: ${perm}`);
+    assert.ok(GUELTIGE_PERMISSIONS_V3.has(perm), `Unbekannte SDK-v3-Permission: ${perm}`);
   }
 
   assert.deepEqual(manifest.navigation, {
@@ -189,6 +218,7 @@ test('plugin.json erfüllt alle SDK-v2.0-Validierungsregeln von SidelineOS-Core 
         target: 'system',
         group: 'Erscheinungsbild',
         label: 'Theme-Katalog',
+        labelEn: 'Theme Catalog',
         routeSegment: 'theme-catalog',
       },
     ],
@@ -329,7 +359,7 @@ test('Alle Theme-Dateien in themes/*.json erfüllen Theme Engine 2.0 (38 Tokens,
   assert.ok(dateiPresets.some((p) => p.colorScheme === 'dark'), 'Mindestens ein Dark-Theme erforderlich');
 });
 
-test('dist/client.js und dist/server.js sind saubere SDK-v2.0-ESM-Bundles', async () => {
+test('dist/client.js und dist/server.js sind saubere SDK-v3.0-ESM-Bundles', async () => {
   const clientCode = await fs.readFile(path.join(ROOT_DIR, 'dist/client.js'), 'utf8');
   assert.match(clientCode, /from\s+["']@sidelineos\/plugin-sdk["']/);
   assert.match(clientCode, /definierePlugin/);
@@ -342,9 +372,12 @@ test('dist/client.js und dist/server.js sind saubere SDK-v2.0-ESM-Bundles', asyn
   assert.match(serverCode, /export\s*\{[\s\S]*default[\s\S]*\}/);
 });
 
-test('src/sdk.d.ts bildet SDK v2.0 inkl. Theme Engine 2.0 vollständig ab', async () => {
+test('src/sdk.d.ts bildet SDK v3.0 inkl. Unified Space Model & Theme Engine 2.0 vollständig ab', async () => {
   const sdkTypes = await fs.readFile(path.join(ROOT_DIR, 'src/sdk.d.ts'), 'utf8');
-  assert.match(sdkTypes, /SIDELINE_SDK_VERSION:\s*'2\.0'/);
+  assert.match(sdkTypes, /SIDELINE_SDK_VERSION:\s*'3\.0'/);
+  assert.match(sdkTypes, /export type PluginCatalogCategory/);
+  assert.match(sdkTypes, /export interface SpaceKontext/);
+  assert.match(sdkTypes, /listThemePresets\?:/);
   assert.match(sdkTypes, /'theme:presets'/);
   assert.match(sdkTypes, /interface PluginThemeStyleConfig/);
   assert.match(sdkTypes, /interface PluginThemeBackdropConfig/);
@@ -401,10 +434,43 @@ test('Release-Packaging erzeugt valides USTAR .tar.gz mit plugin.json, dist/* un
   ]);
 });
 
-test('Release-Workflow veröffentlicht SDK-v2.0-Artefakte (themepack.tar.gz + plugin.json)', async () => {
+test('Release-Workflow veröffentlicht SDK-v3.0-Artefakte (themepack.tar.gz + plugin.json)', async () => {
   const workflow = await fs.readFile(path.join(ROOT_DIR, '.github/workflows/release.yml'), 'utf8');
   assert.match(workflow, /npm ci --legacy-peer-deps/);
   assert.match(workflow, /npm install --legacy-peer-deps/);
   assert.match(workflow, /build-release\/\*\.tar\.gz/);
   assert.match(workflow, /build-release\/plugin\.json/);
+});
+
+test('Docs-as-Code-Standard erfüllt (4 Sektionen mit Frontmatter, Logo, README & sync-docs.yml)', async () => {
+  const logo = await fs.readFile(path.join(ROOT_DIR, 'docs/assets/sidelineos-logo.svg'), 'utf8');
+  assert.match(logo, /<svg[\s\S]*Sideline[\s\S]*OS/);
+
+  const sektionen = [
+    ['01-ueberblick.md', 'ueberblick'],
+    ['02-nutzer-dokumentation.md', 'nutzer'],
+    ['03-administration.md', 'administration'],
+    ['04-entwicklung.md', 'entwicklung'],
+  ];
+
+  for (const [datei, section] of sektionen) {
+    const inhalt = await fs.readFile(path.join(ROOT_DIR, 'docs', datei), 'utf8');
+    assert.match(inhalt, /^---\n[\s\S]+?\n---/, `${datei}: YAML-Frontmatter fehlt`);
+    assert.match(inhalt, new RegExp(`section:\\s*${section}`), `${datei}: section muss ${section} sein`);
+    assert.match(inhalt, /pluginId:\s*"themepack"/, `${datei}: pluginId fehlt`);
+    assert.match(inhalt, /category:\s*"core"/, `${datei}: category muss "core" sein`);
+  }
+
+  const readme = await fs.readFile(path.join(ROOT_DIR, 'README.md'), 'utf8');
+  assert.match(readme, /docs\/assets\/sidelineos-logo\.svg/);
+  assert.match(readme, /SDK:\s*\*\*`v3\.0`\*\*/);
+  assert.match(readme, /Transparenzhinweis zur Entwicklung/);
+
+  const syncWorkflow = await fs.readFile(
+    path.join(ROOT_DIR, '.github/workflows/sync-docs.yml'),
+    'utf8'
+  );
+  assert.match(syncWorkflow, /TARGET_REPO:\s*moritztw\/SidelineOS/);
+  assert.match(syncWorkflow, /DOC_SLUG:\s*themepack/);
+  assert.match(syncWorkflow, /rsync -a --delete/);
 });

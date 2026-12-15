@@ -76,7 +76,7 @@ function erstelleLokaleMockApi(
     {
       id: 'official',
       label: 'Offizieller SidelineOS Theme-Katalog',
-      url: 'https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog.json',
+      url: 'https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog-repo/catalog.json',
       kind: 'official',
       enabled: true,
       cacheTtlMinutes: 60,
@@ -400,8 +400,7 @@ export default function App() {
           <SettingsPanel
             panelId="theme-catalog"
             target="system"
-            club={null}
-            team={null}
+            space={null}
             user={{
               uuid: 'dev-admin',
               benutzername: 'sysadmin',
@@ -535,7 +534,7 @@ export default function App() {
                   </div>
                 </div>
                 <span className="font-mono text-[11px] text-sl-subtle">
-                  v{themePlugin.manifest.version} · headless + system-panel · schema v2
+                  v{themePlugin.manifest.version} · SDK v{themePlugin.manifest.sdkVersion} · headless + system-panel
                 </span>
               </div>
 

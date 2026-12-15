@@ -1,7 +1,7 @@
 {
   "name": "sidelineos-themepack",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Kuratierte Theme-Engine-2.0-Presets (Offline-Grundstamm) und dynamischer HTTPS-Theme-Katalog für SidelineOS-Core.",
   "license": "AGPL-3.0-only",
   "repository": {
@@ -21,7 +21,7 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "peerDependencies": {
-    "@sidelineos/plugin-sdk": "^2.0.0",
+    "@sidelineos/plugin-sdk": "^3.0.0",
     "lucide-react": ">=0.546.0",
     "react": ">=19.0.0",
     "react-dom": ">=19.0.0"

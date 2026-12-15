@@ -1,38 +1,67 @@
-# SidelineOS-themepack
+<p align="center">
+  <img src="docs/assets/sidelineos-logo.svg" alt="SidelineOS Logo" width="140" />
+</p>
 
-Theme-Pack-Plugin für [SidelineOS-Core](https://github.com/moritztw/SidelineOS-core) (`>= 0.2.0`) auf Basis von `@sidelineos/plugin-sdk` **v2.0** und **Theme Engine 2.0**.
+# SidelineOS – ThemePack
 
-## Funktionen (v0.4.0)
+> Teil des **[SidelineOS-Ökosystems](https://github.com/moritztw/SidelineOS)** · Kategorie: **`core`** · SDK: **`v3.0`**
 
-* **9 eingebettete Offline-Themes (`themes/*.json`):** Sofort nutzbarer, kuratierter Grundstamm (5 Hell, 4 Dunkel) direkt in `plugin.json` — funktioniert vollständig ohne Internetzugang.
-* **Dynamischer HTTPS-Theme-Katalog (`/admin/system/theme-catalog`):** System-Admins können den offiziellen Katalog (`https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog.json`) sowie eigene HTTPS-Kataloge verwalten und per Klick synchronisieren.
-* **Sicherheit & Validierung:** Striktes HTTPS-Only, SSRF-Schutz (blockiert lokale/private IP-Bereiche & Metadaten-Endpoints), ETag / HTTP 304, SHA-256-Prüfsummenverifikation, vollständige Prüfung aller 38 `--sl-*`-Tokens, erlaubter Core-Font-Presets und strenger WCAG-Kontrastwerte.
-* **Lokaler DB-Cache (`plugin_themepack`):** Validierte Themes werden im isolierten Plugin-Schema (`migrations/001_themepack_schema.sql`) zwischengespeichert und über `listThemePresets` sowie `GET /themes` bereitgestellt. Die aktive Theme-Wahl bleibt immer rein nutzerbezogen.
-* **Statisches Katalog-Template (`catalog-repo/`):** Eigenständige Vorlage für das separate Repository `moritztw/SidelineOS-theme-catalog` inkl. `catalog.json`, Starter-Themes, `scripts/validate-catalog.mjs` (`--update-hashes`), GitHub-Actions-CI und `AI_HANDSHAKE.md`.
+Kuratierte **Theme-Engine-2.0-Presets** (Hell, Dunkel, Glas, Editorial, Blueprint & High-Contrast) als sofort nutzbarer Offline-Grundstamm sowie ein sicherer **HTTPS-Theme-Katalog** zum dynamischen Nachladen neuer Themes ohne Plugin-Release. Jedes Theme wird streng auf alle 38 `--sl-*`-Tokens, Core-Schrift-Presets, SHA-256-Prüfsummen und WCAG-Kontraste validiert.
 
-## Enthaltene Offline-Themes (`themes/*.json`)
+---
 
-* **Hell:** `sideline-daylight`, `generatepress-clean`, `ashe-warm`, `studio-flow`, `outdoor-high-contrast`
-* **Dunkel:** `matchday-glass`, `smartmag-editorial`, `tactics-blueprint`, `pitch-oled`
+## Zielgruppen
 
-## Neues Theme anlegen
+- **Trainer & Spieler:** Persönliche Auswahl aus kontrastreichen Hell-, Dunkel- und Outdoor-Themes direkt in den eigenen Kontoeinstellungen.
+- **Space- & Vereins-Admins:** Konsistente Darstellung mit automatischer Übernahme der jeweiligen Space-Akzentfarbe, ohne Nutzern ein Design aufzuzwingen.
+- **System-Admins / Entwickler:** Zentrale Verwaltung und HTTPS-Synchronisation externer Theme-Kataloge (ETag/304, SSRF-Schutz, isolierter DB-Cache) sowie einfache Erweiterbarkeit über `themes/*.json` oder `SidelineOS-theme-catalog`.
 
-1. `themes/_vorlage.json` kopieren und unter `themes/<theme-id>.json` speichern (Dateiname muss exakt der `"id"` im JSON entsprechen; Dateien mit `_` werden ignoriert).
-2. `id`, `name`, `beschreibung`, `colorScheme`, `tokens` (38 `--sl-*`-Tokens), `style`, `backdrop` und `typography` anpassen.
-3. Synchronisieren & testen:
-   ```bash
-   npm test
-   ```
-   `npm run build` schreibt automatisch alle `themes/*.json` deterministisch in `plugin.json` und baut `dist/client.js` sowie `dist/server.js`.
+## Abhängigkeiten & Schnittstellen
 
-## Entwicklung & lokale Vorschau
+### Abhängigkeiten
+| Abhängigkeit | Version / Typ | Pflicht | Beschreibung |
+|---|---|---|---|
+| `SidelineOS-core` | `>= 0.3.0` | Ja | Basis-Laufzeit, Theme Engine 2.0 & Unified Space Model |
+| `@sidelineos/plugin-sdk` | `^3.0.0` | Ja | SDK-Vertrag (inkl. `listThemePresets`-Hook) |
+| `SidelineOS-theme-catalog` | `schemaVersion: 1` | Nein | Offizieller statischer HTTPS-Theme-Katalog (Offline-Fallback jederzeit aktiv) |
+
+### Bereitgestellte Endpunkte & Erweiterungspunkte (Ausgehend)
+| Typ | Pfad / Slot / URI | Beschreibung |
+|---|---|---|
+| Theme-Adapter (`theme:presets`) | `listThemePresets({ db })` | Liefert eingebettete Offline-Themes + aktive Katalog-Themes an den Core |
+| API (`system`) | `/api/v3/plugins/themepack/system/*` | Sysadmin-API für Katalog-Quellen, HTTPS-Sync & Theme-Freigabe |
+| API (`public`) | `/api/v3/public/plugins/themepack/themes` | Öffentliche Lese-API aller aktiven Theme-Presets |
+| Settings-Panel (`system`) | `/admin/system/theme-catalog` | System-Admin-Oberfläche „Theme-Katalog“ (`ui:system-panel`) |
+
+### Genutzte Core- & Plugin-Schnittstellen (Eingehend)
+| Capability / Hook | Pflicht | Zweck |
+|---|---|---|
+| `theme:presets` | Ja | Bereitstellung statischer & dynamischer Theme-Engine-2.0-Presets |
+| `db:plugin-schema` | Ja | Eigenes Schema `plugin_themepack` für Katalog-Quellen & gecachte Themes |
+| `ui:system-panel` | Ja | Registrierung des System-Admin-Panels unter `/admin/system/theme-catalog` |
+
+## Schnellstart
 
 ```bash
 npm install
-npm run dev              # Lokales Theme-Engine-2.0-Studio + Sysadmin-Katalog-Vorschau auf Port 3000
-npm run sync:themes      # Synchronisiert themes/*.json -> plugin.json
-npm run validate:catalog # Prüft catalog-repo/ (Schema, Tokens, WCAG, SHA-256)
-npm run lint             # TypeScript-Prüfung (tsc --noEmit)
-npm test                 # Build + Manifest-, Theme-Engine-2.0-, SSRF-, Katalog-Sync- & Archiv-Tests
-npm run pack:plugin      # Erzeugt build-release/themepack.tar.gz (+ .sha256 + plugin.json)
+npm run lint
+npm test
+npm run build
 ```
+
+## Dokumentation
+
+Die vollständige Dokumentation liegt direkt in diesem Repository unter [`docs/`](docs/):
+
+1. [01 – Überblick](docs/01-ueberblick.md)
+2. [02 – Nutzer Dokumentation](docs/02-nutzer-dokumentation.md)
+3. [03 – Administration](docs/03-administration.md)
+4. [04 – Entwicklung](docs/04-entwicklung.md)
+
+## Transparenzhinweis zur Entwicklung
+
+Dieses Repository wurde maßgeblich mit Unterstützung von KI-Werkzeugen entworfen und entwickelt. Der Quellcode wurde bisher nicht vollständig manuell Zeile für Zeile durch Menschen auditiert. Bitte prüfe sicherheitskritische Konfigurationen vor dem produktiven Einsatz und melde Fehler oder Sicherheitslücken gerne als GitHub Issue.
+
+## Lizenz
+
+Veröffentlicht unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** – siehe [`LICENSE`](LICENSE).

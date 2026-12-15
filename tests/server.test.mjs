@@ -22,10 +22,11 @@ function erstelleMockDb() {
     async query(sqlRaw, params = []) {
       const sql = sqlRaw.replace(/\s+/g, ' ').trim();
 
-      // INSERT INTO theme_catalog_sources ... ON CONFLICT DO NOTHING
-      if (sql.startsWith('INSERT INTO theme_catalog_sources') && sql.includes('ON CONFLICT (id) DO NOTHING')) {
-        const [id, label, url, ttl] = params;
-        if (!sources.has(id)) {
+      // INSERT INTO theme_catalog_sources ... ON CONFLICT (id)
+      if (sql.startsWith('INSERT INTO theme_catalog_sources') && sql.includes('ON CONFLICT (id)')) {
+        const [id, label, url, ttl, legacyUrl] = params;
+        const existing = sources.get(id);
+        if (!existing) {
           sources.set(id, {
             id,
             label,
@@ -39,6 +40,9 @@ function erstelleMockDb() {
             cached_catalog_json: null,
             created_at: new Date('2026-12-01T00:00:00.000Z').toISOString(),
           });
+        } else if (legacyUrl && existing.url === legacyUrl) {
+          existing.url = url;
+          existing.etag = null;
         }
         return { rows: [] };
       }
@@ -244,16 +248,28 @@ function erstelleMockDb() {
 
 const SYSADMIN_CTX = (db) => ({
   db,
-  user: { id: 'admin-1', rolle: 'admin', istSysadmin: true },
-  clubId: null,
-  teamId: null,
+  user: { uuid: 'admin-1', benutzername: 'admin', istSysadmin: true },
+  activeScope: { type: 'user' },
+  space: null,
+  spaceBreadcrumbs: [],
+  effectiveRole: null,
+  isReadOnly: false,
+  lockInfo: null,
+  userTags: [],
+  memberSpaces: [],
 });
 
 const NORMAL_USER_CTX = (db) => ({
   db,
-  user: { id: 'user-1', rolle: 'member', istSysadmin: false },
-  clubId: null,
-  teamId: null,
+  user: { uuid: 'user-1', benutzername: 'member', istSysadmin: false },
+  activeScope: { type: 'user' },
+  space: null,
+  spaceBreadcrumbs: [],
+  effectiveRole: null,
+  isReadOnly: false,
+  lockInfo: null,
+  userTags: [],
+  memberSpaces: [],
 });
 
 const PUBLIC_DNS = async () => [{ address: '185.199.108.133', family: 4 }];

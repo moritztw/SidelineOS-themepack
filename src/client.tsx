@@ -48,7 +48,7 @@ function ThemePackSettingsPanel(props: PluginSettingsPanelProps) {
 }
 
 /**
- * Headless Theme-Plugin für SidelineOS-Core (SDK v2.0 + Theme Engine 2.0).
+ * Headless Theme-Plugin für SidelineOS-Core (SDK v3.0 + Theme Engine 2.0).
  * - Die 9 eingebetteten Presets in `plugin.json` dienen als sofort nutzbarer Offline-Grundstamm.
  * - Über das System-Admin-Panel `/admin/system/theme-catalog` können externe HTTPS-Kataloge synchronisiert werden.
  */

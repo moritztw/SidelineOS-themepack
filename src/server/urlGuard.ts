@@ -176,7 +176,7 @@ export async function sichererHttpsAbruf(
 
     const headers: Record<string, string> = {
       Accept: 'application/json',
-      'User-Agent': 'SidelineOS-themepack/0.4.0',
+      'User-Agent': 'SidelineOS-themepack/0.5.0',
     };
     if (optionen.etag) {
       headers['If-None-Match'] = optionen.etag;

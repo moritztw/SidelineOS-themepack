@@ -7,7 +7,7 @@ Offizielles, statisches Theme-Katalog-Repository für [SidelineOS-themepack](htt
 ## Live-Katalog-URL
 
 ```text
-https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog.json
+https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog-repo/catalog.json
 ```
 
 Diese URL ist in `SidelineOS-themepack` (`>= 0.4.0`) standardmäßig als offizielle Quelle hinterlegt und kann im System-Admin-Panel unter **`/admin/system/theme-catalog`** synchronisiert werden.

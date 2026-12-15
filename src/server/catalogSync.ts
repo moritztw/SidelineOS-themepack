@@ -14,6 +14,8 @@ import { pruefeSichereHttpsUrl, sichererHttpsAbruf, type DnsLookupFn } from './u
 export const STANDARD_KATALOG_QUELLE_ID = 'official';
 export const STANDARD_KATALOG_LABEL = 'Offizieller SidelineOS Theme-Katalog';
 export const STANDARD_KATALOG_URL =
+  'https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog-repo/catalog.json';
+const LEGACY_STANDARD_KATALOG_URL =
   'https://raw.githubusercontent.com/moritztw/SidelineOS-theme-catalog/main/catalog.json';
 export const STANDARD_CACHE_TTL_MINUTEN = 60;
 export const MIN_CACHE_TTL_MINUTEN = 5;
@@ -139,8 +141,17 @@ export async function stelleStandardQuelleSicher(
   await db.query(
     `INSERT INTO theme_catalog_sources (id, label, url, kind, enabled, cache_ttl_minutes)
      VALUES ($1, $2, $3, 'official', TRUE, $4)
-     ON CONFLICT (id) DO NOTHING`,
-    [STANDARD_KATALOG_QUELLE_ID, STANDARD_KATALOG_LABEL, url, STANDARD_CACHE_TTL_MINUTEN]
+     ON CONFLICT (id) DO UPDATE
+       SET url = EXCLUDED.url,
+           etag = NULL
+       WHERE theme_catalog_sources.url = $5`,
+    [
+      STANDARD_KATALOG_QUELLE_ID,
+      STANDARD_KATALOG_LABEL,
+      url,
+      STANDARD_CACHE_TTL_MINUTEN,
+      LEGACY_STANDARD_KATALOG_URL,
+    ]
   );
 }
 
